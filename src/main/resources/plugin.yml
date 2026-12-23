@@ -1,0 +1,13 @@
+name: TitleMenu
+version: '0.1.0'
+main: local.titlemenu.TitleMenu
+api-version: '1.21.11'
+commands:
+  title:
+    description: Открывает тестовое меню титулов
+    usage: /title
+    permission: titlemenu.open
+permissions:
+  titlemenu.open:
+    description: Доступ к меню титулов
+    default: true
