@@ -51,7 +51,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         new Category(10,Material.ENCHANTED_GOLDEN_APPLE,"PVP",RED,List.of(
             new Choice(10,Material.ENCHANTED_GOLDEN_APPLE,"God Mode",GOLD),
             new Choice(12,Material.DIAMOND_SWORD,"Fighter",AQUA),
-            new Choice(14,Material.SHIELD,"Tank",BLUE),
+            new Choice(14,Material.MACE,"BONK!",GOLD),
             new Choice(16,Material.CROSSBOW,"Sniper",DARK_GREEN),
             new Choice(29,Material.TOTEM_OF_UNDYING,"1 HP",YELLOW),
             new Choice(31,Material.NETHERITE_AXE,"Crit",DARK_RED),
@@ -177,7 +177,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             case "Ледяной" -> "Ice";
             case "Immortal" -> "God Mode";
             case "Duelist" -> "Fighter";
-            case "Unbreakable" -> "Tank";
+            case "Unbreakable","Tank" -> "BONK!";
             case "Half a Heart" -> "1 HP";
             case "Critical Hit" -> "Crit";
             case "Crystal Ace" -> "Pro";
