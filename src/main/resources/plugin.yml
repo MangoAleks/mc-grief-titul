@@ -1,6 +1,7 @@
 name: TitleMenu
-version: '0.2.0'
+version: '0.3.0'
 main: local.titlemenu.TitleMenu
+depend: [PlaceholderAPI]
 api-version: '1.21.11'
 commands:
   titul:

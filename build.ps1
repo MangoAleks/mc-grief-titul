@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-$cp = @()
+$cp = @((Resolve-Path (Join-Path $Libraries '..\plugins\PlaceholderAPI.jar')).Path)
 foreach ($pattern in 'leaf-api-1.21.11-*.jar','adventure-*-4.26.1.jar','examination-*.jar','bungeecord-chat-*.jar','annotations-26.1.0.jar','guava-*.jar') {
     $cp += (Get-ChildItem -LiteralPath $Libraries -Filter $pattern -File -Recurse).FullName
 }
@@ -16,6 +16,6 @@ if ($LASTEXITCODE) {throw 'Cannot compile menu renderer'}
 if ($LASTEXITCODE) {throw 'Resource pack failed'}
 & "$Jdk\bin\javac.exe" -proc:none --release 21 -encoding UTF-8 -cp ($cp -join ';') -d $out src/main/java/local/titlemenu/TitleMenu.java
 if ($LASTEXITCODE) {throw 'Compilation failed'}
-& "$Jdk\bin\jar.exe" --create --file TitleMenu-0.2.0.jar -C $out local/titlemenu -C src/main/resources plugin.yml -C build FG.zip
+& "$Jdk\bin\jar.exe" --create --file TitleMenu-0.3.0.jar -C $out local/titlemenu -C src/main/resources plugin.yml -C build FG.zip
 if ($LASTEXITCODE) {throw 'Packaging failed'}
-& "$Jdk\bin\jar.exe" tf TitleMenu-0.2.0.jar
+& "$Jdk\bin\jar.exe" tf TitleMenu-0.3.0.jar

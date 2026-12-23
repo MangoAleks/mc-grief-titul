@@ -40,15 +40,55 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         new Choice(12,Material.WITHER_ROSE,"Тень",DARK_PURPLE),
         new Choice(14,Material.AMETHYST_SHARD,"Кристалл",LIGHT_PURPLE),
         new Choice(16,Material.SLIME_BALL,"Слайм",GREEN),
-        new Choice(22,Material.ENDER_EYE,"Всевидящий",DARK_AQUA),
+        new Choice(22,Material.ENDER_EYE,"REALLYVISUALS",GOLD),
         new Choice(28,Material.PINK_TULIP,"Мечтатель",LIGHT_PURPLE),
         new Choice(30,Material.TRIDENT,"Повелитель морей",AQUA),
         new Choice(32,Material.BLAZE_POWDER,"Пламенный",GOLD),
         new Choice(34,Material.SNOWBALL,"Ледяной",BLUE)
     );
 
+    // DreamChat can resolve placeholders on an async chat thread.
+    private final Map<UUID,String> chatTitles=new java.util.concurrent.ConcurrentHashMap<>();
+    private TitleExpansion expansion;
+
+    private final class TitleExpansion extends me.clip.placeholderapi.expansion.PlaceholderExpansion {
+        @Override public String getIdentifier(){return "fgtitle";}
+        @Override public String getAuthor(){return "FG";}
+        @Override public String getVersion(){return getPluginMeta().getVersion();}
+        @Override public boolean persist(){return true;}
+        @Override public String onRequest(OfflinePlayer player,String parameter){
+            if(!"chat".equalsIgnoreCase(parameter))return null;
+            return player==null?"":chatTitles.getOrDefault(player.getUniqueId(),"");
+        }
+    }
+
+    private static String chatText(String name){
+        if(name.equals("REALLYVISUALS"))return " §6REALLY§fVISUALS§r";
+        for(Choice choice:CHOICES){
+            if(name.equals(choice.name())){
+                return " "+net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(Component.text(name,choice.color()))+"§r";
+            }
+        }
+        return "";
+    }
+
+    private void refresh(Player p){
+        var data=p.getPersistentDataContainer();
+        String name=data.getOrDefault(selected,PersistentDataType.STRING,"");
+        if(name.equals("Всевидящий")){
+            name="REALLYVISUALS";
+            data.set(selected,PersistentDataType.STRING,name);
+        }
+        chatTitles.put(p.getUniqueId(),chatText(name));
+    }
+
+    @EventHandler public void join(org.bukkit.event.player.PlayerJoinEvent e){refresh(e.getPlayer());}
+
     @Override public void onEnable(){
         selected=new NamespacedKey(this,"title");
+        for(Player player:Bukkit.getOnlinePlayers())refresh(player);
+        expansion=new TitleExpansion();
+        if(!expansion.register())throw new IllegalStateException("Cannot register fgtitle");
         getServer().getPluginManager().registerEvents(this,this);
         try(var in=Objects.requireNonNull(getResource("FG.zip"))){
             byte[] data=in.readAllBytes();
@@ -111,7 +151,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
 
     @EventHandler public void quit(PlayerQuitEvent e){
         UUID id=e.getPlayer().getUniqueId();
-        ready.remove(id);requested.remove(id);waiting.remove(id);
+        ready.remove(id);requested.remove(id);waiting.remove(id);chatTitles.remove(id);
     }
 
     @EventHandler public void click(InventoryClickEvent e){
@@ -127,12 +167,12 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         if(slot==RESET){
             p.getPersistentDataContainer().remove(selected);
             p.sendActionBar(Component.text("Титул снят",RED));
-            menu.paint(p);return;
+            refresh(p);menu.paint(p);return;
         }
         for(Choice c:CHOICES)if(c.slot()==slot){
             p.getPersistentDataContainer().set(selected,PersistentDataType.STRING,c.name());
             p.sendActionBar(Component.text("Выбран титул «"+c.name()+"»",c.color()));
-            menu.paint(p);return;
+            refresh(p);menu.paint(p);return;
         }
     }
 
@@ -141,6 +181,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     }
 
     @Override public void onDisable(){
+        if(expansion!=null && expansion.isRegistered())expansion.unregister();
         if(server!=null)server.stop(0);
         for(Player p:Bukkit.getOnlinePlayers()){
             if(p.getOpenInventory().getTopInventory().getHolder() instanceof Menu)p.closeInventory();
@@ -155,7 +196,9 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     private static ItemStack item(Material type,String name,NamedTextColor color,String tip,boolean active){
         ItemStack stack=new ItemStack(type);
         stack.editMeta(meta->{
-            meta.displayName(text(name,color).decorate(TextDecoration.BOLD));
+            Component label=name.equals("REALLYVISUALS")?
+                text("REALLY",GOLD).append(text("VISUALS",WHITE)):text(name,color);
+            meta.displayName(label.decorate(TextDecoration.BOLD));
             meta.lore(List.of(text(tip,active?GREEN:GRAY)));
             meta.setEnchantmentGlintOverride(active);
             meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
