@@ -1,6 +1,6 @@
-# TitleMenu 0.7.0
+# TitleMenu 0.7.1
 
-A Minecraft Java 1.21.11 server plugin with 63 titles in nine categories. Players can preview a title, confirm a one-time purchase for 500 PlayerPoints, switch between owned titles and clear the active title.
+A Minecraft Java 1.21.11 server plugin with 56 titles in eight categories. Players can preview a title, confirm a one-time purchase for 500 PlayerPoints, switch between owned titles and clear the active title.
 
 | Edition | Emblem | Interface | Manual pack command |
 | --- | --- | --- | --- |

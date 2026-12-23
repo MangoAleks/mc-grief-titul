@@ -95,16 +95,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             new Choice(29,Material.POPPY,"Press F",RED),
             new Choice(31,Material.NETHER_STAR,"+1000 Aura",AQUA),
             new Choice(33,Material.TURTLE_HELMET,"Chill Guy",GREEN))),
-        new Category(22,Material.ENDER_EYE,"Визуалы",GOLD,VISUALS),
-        new Category(28,Material.PINK_TULIP,"Mood",LIGHT_PURPLE,List.of(
-            new Choice(10,Material.PINK_TULIP,"Dream",LIGHT_PURPLE),
-            new Choice(12,Material.SUNFLOWER,"Sun",YELLOW),
-            new Choice(14,Material.RED_BED,"Sleep",RED),
-            new Choice(16,Material.COOKIE,"Chill",GOLD),
-            new Choice(29,Material.LILY_OF_THE_VALLEY,"Peace",WHITE),
-            new Choice(31,Material.JUKEBOX,"Music",DARK_PURPLE),
-            new Choice(33,Material.HONEY_BOTTLE,"Sweet",GOLD))),
-        new Category(30,Material.TRIDENT,"Ocean",AQUA,List.of(
+        new Category(28,Material.TRIDENT,"Ocean",AQUA,List.of(
             new Choice(10,Material.TRIDENT,"Sea King",AQUA),
             new Choice(12,Material.PRISMARINE_SHARD,"Wave",DARK_AQUA),
             new Choice(14,Material.NAUTILUS_SHELL,"Pearl",GOLD),
@@ -112,6 +103,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             new Choice(29,Material.DARK_OAK_BOAT,"Pirate",DARK_GRAY),
             new Choice(31,Material.HEART_OF_THE_SEA,"Aqua",BLUE),
             new Choice(33,Material.SEA_LANTERN,"Light",WHITE))),
+        new Category(30,Material.ENDER_EYE,"Визуалы",GOLD,VISUALS),
         new Category(32,Material.BLAZE_POWDER,"Стихии",GOLD,List.of(
             new Choice(10,Material.BLAZE_POWDER,"Fire",GOLD),
             new Choice(12,Material.AMETHYST_SHARD,"Crystal",LIGHT_PURPLE),
@@ -186,7 +178,6 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             case "Тень","Shadow","noob" -> "Noob";
             case "Кристалл" -> "Crystal";
             case "Слайм","Slime" -> "67";
-            case "Мечтатель" -> "Dream";
             case "Повелитель морей" -> "Sea King";
             case "Пламенный" -> "Fire";
             case "Ледяной" -> "Ice";
@@ -210,13 +201,6 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             case "Chicken Jockey","Chicken" -> "GigaChad";
             case "Got Milk?","Milk" -> "+1000 Aura";
             case "Totally Not Lag","No Lag" -> "Chill Guy";
-            case "Dreamer" -> "Dream";
-            case "Sunshine" -> "Sun";
-            case "Five More Minutes" -> "Sleep";
-            case "Chill Mode" -> "Chill";
-            case "Serenity" -> "Peace";
-            case "My Own Beat" -> "Music";
-            case "Sweet Life" -> "Sweet";
             case "Lord of the Seas" -> "Sea King";
             case "High Tide" -> "Wave";
             case "Pearl Diver" -> "Pearl";
@@ -248,16 +232,28 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         chatTitles.put(p.getUniqueId(),chatText(mapped));
     }
 
-    @EventHandler public void join(org.bukkit.event.player.PlayerJoinEvent e){refresh(e.getPlayer());}
+    private NamespacedKey purchaseKey(String name){
+        UUID id=UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return new NamespacedKey(this,"owned_"+id);
+    }
+
+    private void loadPlayer(Player player){
+        // Retire only the seven test purchases from the removed category.
+        var data=player.getPersistentDataContainer();
+        for(String name:List.of("Dream","Sun","Sleep","Chill","Peace","Music","Sweet"))
+            data.remove(purchaseKey(name));
+        refresh(player);
+    }
+
+    @EventHandler public void join(org.bukkit.event.player.PlayerJoinEvent e){loadPlayer(e.getPlayer());}
 
     @Override public void onEnable(){
         selected=new NamespacedKey(this,"title");
         for(Category section:CATEGORIES)for(Choice c:section.choices()){
-            UUID id=UUID.nameUUIDFromBytes(c.name().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            if(ownership.put(c.name(),new NamespacedKey(this,"owned_"+id))!=null)
+            if(ownership.put(c.name(),purchaseKey(c.name()))!=null)
                 throw new IllegalStateException("Duplicate title "+c.name());
         }
-        for(Player player:Bukkit.getOnlinePlayers())refresh(player);
+        for(Player player:Bukkit.getOnlinePlayers())loadPlayer(player);
         expansion=new TitleExpansion();
         if(!expansion.register())throw new IllegalStateException("Cannot register fgtitle");
         getServer().getPluginManager().registerEvents(this,this);
