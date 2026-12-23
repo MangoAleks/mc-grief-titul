@@ -32,7 +32,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             return true;
         }
         if (args.length != 0) {
-            player.sendMessage(Component.text("Для меню введите /title. Для стандартной команды используйте /minecraft:title.", NamedTextColor.YELLOW));
+            player.sendMessage(Component.text("Для меню введите /titul или /tituls.", NamedTextColor.YELLOW));
             return true;
         }
         player.openInventory(new Menu().getInventory());
