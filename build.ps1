@@ -15,8 +15,12 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 if ($LASTEXITCODE) {throw 'Cannot compile menu renderer'}
 & "$Jdk\bin\java.exe" "-Djava.awt.headless=true" -cp build DrawMenu
 if ($LASTEXITCODE) {throw 'Resource pack failed'}
-& "$Jdk\bin\javac.exe" -proc:none --release 21 -encoding UTF-8 -cp ($cp -join ';') -d $out src/main/java/local/titlemenu/TitleMenu.java
+& "$Jdk\bin\javac.exe" -proc:none --release 21 -encoding UTF-8 -cp ($cp -join ';') -d $out src/main/java/local/titlemenu/TitleMenu.java src/main/java/local/titlemenu/Purchase.java
 if ($LASTEXITCODE) {throw 'Compilation failed'}
+& "$Jdk\bin\javac.exe" -encoding UTF-8 -cp $out -d build/tests tools/PurchaseTest.java
+if ($LASTEXITCODE) {throw 'Test compilation failed'}
+& "$Jdk\bin\java.exe" -ea -cp "$out;build/tests" local.titlemenu.PurchaseTest
+if ($LASTEXITCODE) {throw 'Purchase tests failed'}
 & "$Jdk\bin\jar.exe" --create --file TitleMenu-0.6.3.jar -C $out local/titlemenu -C src/main/resources plugin.yml -C build FG.zip
 if ($LASTEXITCODE) {throw 'Packaging failed'}
 & "$Jdk\bin\jar.exe" tf TitleMenu-0.6.3.jar
