@@ -1,10 +1,14 @@
 package local.titlemenu;
 
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.security.MessageDigest;
+import java.util.*;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -12,82 +16,185 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public final class TitleMenu extends JavaPlugin implements Listener {
-    private static final int CLOSE_SLOT = 22;
+    private static final UUID PACK=UUID.fromString("863e0458-655f-4504-9bed-073b32f9645d");
+    private static final int RESET=49, HELP=53;
+    private static final String URL="http://127.0.0.1:28463/FG.zip";
+    private final Set<UUID> ready=new HashSet<>(), requested=new HashSet<>(), waiting=new HashSet<>();
+    private NamespacedKey selected;
+    private HttpServer server;
+    private byte[] hash;
 
-    @Override
-    public void onEnable() {
-        getServer().getPluginManager().registerEvents(this, this);
+    private record Choice(int slot, Material material, String name, NamedTextColor color) {}
+    private static final List<Choice> CHOICES=List.of(
+        new Choice(10,Material.ENCHANTED_GOLDEN_APPLE,"Бессмертный",GOLD),
+        new Choice(12,Material.WITHER_ROSE,"Тень",DARK_PURPLE),
+        new Choice(14,Material.AMETHYST_SHARD,"Кристалл",LIGHT_PURPLE),
+        new Choice(16,Material.SLIME_BALL,"Слайм",GREEN),
+        new Choice(22,Material.ENDER_EYE,"Всевидящий",DARK_AQUA),
+        new Choice(28,Material.PINK_TULIP,"Мечтатель",LIGHT_PURPLE),
+        new Choice(30,Material.TRIDENT,"Повелитель морей",AQUA),
+        new Choice(32,Material.BLAZE_POWDER,"Пламенный",GOLD),
+        new Choice(34,Material.SNOWBALL,"Ледяной",BLUE)
+    );
+
+    @Override public void onEnable(){
+        selected=new NamespacedKey(this,"title");
+        getServer().getPluginManager().registerEvents(this,this);
+        try(var in=Objects.requireNonNull(getResource("FG.zip"))){
+            byte[] data=in.readAllBytes();
+            hash=MessageDigest.getInstance("SHA-1").digest(data);
+            server=HttpServer.create(new InetSocketAddress("127.0.0.1",28463),4);
+            server.createContext("/FG.zip",exchange->{
+                try(exchange){
+                    if(!exchange.getRequestURI().getPath().equals("/FG.zip") || !exchange.getRequestMethod().equals("GET")){
+                        exchange.sendResponseHeaders(404,-1);return;
+                    }
+                    exchange.getResponseHeaders().set("Content-Type","application/zip");
+                    exchange.sendResponseHeaders(200,data.length);
+                    exchange.getResponseBody().write(data);
+                }
+            });
+            server.start();
+        }catch(Exception e){
+            getLogger().warning("Оформление FG доступно только вручную: "+e.getMessage());
+            server=null;
+        }
     }
 
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player player)) {
-            sender.sendMessage("Открыть меню можно только в игре.");
-            return true;
+    @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
+        if(!(sender instanceof Player p)){
+            sender.sendMessage("Открыть меню можно только в игре.");return true;
         }
-        if (args.length != 0) {
-            player.sendMessage(Component.text("Для меню введите /titul или /tituls.", NamedTextColor.YELLOW));
-            return true;
+        UUID id=p.getUniqueId();
+        if(args.length==1 && args[0].equalsIgnoreCase("fg")){
+            open(p,true);return true; // For clients with the standalone pack installed.
         }
-        player.openInventory(new Menu().getInventory());
+        if(args.length!=0){p.sendMessage(Component.text("/titul или /tituls",YELLOW));return true;}
+        if(server!=null && p.getAddress()!=null && p.getAddress().getAddress().getHostAddress().equals("127.0.0.1")
+                && requested.add(id)){
+            waiting.add(id);
+            p.addResourcePack(PACK,URL,hash,"Оформление меню титулов FG",false);
+            Bukkit.getScheduler().runTaskLater(this,()->{
+                if(waiting.remove(id) && p.isOnline()) open(p,false);
+            },240L);
+        }else if(!waiting.contains(id)) open(p,ready.contains(id));
         return true;
     }
 
-    @EventHandler
-    public void onClick(InventoryClickEvent event) {
-        Inventory top = event.getView().getTopInventory();
-        if (!(top.getHolder() instanceof Menu)) return;
-        event.setCancelled(true);
-        if (event.getRawSlot() == CLOSE_SLOT && event.getWhoClicked() instanceof Player player) {
-            Bukkit.getScheduler().runTask(this, () -> {
-                if (player.getOpenInventory().getTopInventory() == top) player.closeInventory();
-            });
+    private void open(Player p,boolean styled){
+        p.openInventory(new Menu(p,styled).getInventory());
+    }
+
+    @EventHandler public void packStatus(PlayerResourcePackStatusEvent e){
+        if(!PACK.equals(e.getID()))return;
+        Player p=e.getPlayer();
+        UUID id=p.getUniqueId();
+        switch(e.getStatus()){
+            case ACCEPTED, DOWNLOADED -> {return;}
+            case SUCCESSFULLY_LOADED -> ready.add(id);
+            default -> ready.remove(id);
+        }
+        if(waiting.remove(id)) Bukkit.getScheduler().runTask(this,()->{
+            if(p.isOnline())open(p,ready.contains(id));
+        });
+    }
+
+    @EventHandler public void quit(PlayerQuitEvent e){
+        UUID id=e.getPlayer().getUniqueId();
+        ready.remove(id);requested.remove(id);waiting.remove(id);
+    }
+
+    @EventHandler public void click(InventoryClickEvent e){
+        Inventory top=e.getView().getTopInventory();
+        if(!(top.getHolder() instanceof Menu menu))return;
+        e.setCancelled(true);
+        if(!(e.getWhoClicked() instanceof Player p))return;
+        int slot=e.getRawSlot();
+        if(slot==HELP){
+            p.sendMessage(Component.text("FG • Выбери титул нажатием. Барьер снимает титул. Esc закрывает меню.",GOLD));
+            return;
+        }
+        if(slot==RESET){
+            p.getPersistentDataContainer().remove(selected);
+            p.sendActionBar(Component.text("Титул снят",RED));
+            menu.paint(p);return;
+        }
+        for(Choice c:CHOICES)if(c.slot()==slot){
+            p.getPersistentDataContainer().set(selected,PersistentDataType.STRING,c.name());
+            p.sendActionBar(Component.text("Выбран титул «"+c.name()+"»",c.color()));
+            menu.paint(p);return;
         }
     }
 
-    @EventHandler
-    public void onDrag(InventoryDragEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof Menu) {
-            event.setCancelled(true);
+    @EventHandler public void drag(InventoryDragEvent e){
+        if(e.getView().getTopInventory().getHolder() instanceof Menu)e.setCancelled(true);
+    }
+
+    @Override public void onDisable(){
+        if(server!=null)server.stop(0);
+        for(Player p:Bukkit.getOnlinePlayers()){
+            if(p.getOpenInventory().getTopInventory().getHolder() instanceof Menu)p.closeInventory();
+            if(requested.contains(p.getUniqueId()))p.removeResourcePack(PACK);
         }
     }
 
-    @Override
-    public void onDisable() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getOpenInventory().getTopInventory().getHolder() instanceof Menu) {
-                player.closeInventory();
+    private static Component text(String name,NamedTextColor color){
+        return Component.text(name,color).decoration(TextDecoration.ITALIC,false);
+    }
+
+    private static ItemStack item(Material type,String name,NamedTextColor color,String tip,boolean active){
+        ItemStack stack=new ItemStack(type);
+        stack.editMeta(meta->{
+            meta.displayName(text(name,color).decorate(TextDecoration.BOLD));
+            meta.lore(List.of(text(tip,active?GREEN:GRAY)));
+            meta.setEnchantmentGlintOverride(active);
+            meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+        });
+        return stack;
+    }
+
+    private final class Menu implements InventoryHolder {
+        private final Inventory inv;
+        private final boolean styled;
+        Menu(Player player,boolean styled){
+            this.styled=styled;
+            Component title=styled?Component.text("\uE100\uE101",WHITE).font(Key.key("fg:menu"))
+                :Component.text("       FG ",GOLD).decorate(TextDecoration.BOLD).append(Component.text("• ТИТУЛЫ",DARK_GRAY));
+            inv=Bukkit.createInventory(this,54,title);
+            if(!styled){
+                for(int s=0;s<54;s++){
+                    int x=s%9,y=s/9;
+                    Material type=x==0||x==8||y==0||y==5?
+                        ((x+y)%2==0?Material.ORANGE_STAINED_GLASS_PANE:Material.YELLOW_STAINED_GLASS_PANE)
+                        :Material.LIGHT_GRAY_STAINED_GLASS_PANE;
+                    ItemStack pane=new ItemStack(type);
+                    pane.editMeta(meta->meta.setHideTooltip(true));
+                    inv.setItem(s,pane);
+                }
             }
+            paint(player);
         }
-    }
-
-    private static final class Menu implements InventoryHolder {
-        private final Inventory inventory = Bukkit.createInventory(this, 27,
-            Component.text("Титулы • Тестовое меню", NamedTextColor.DARK_PURPLE));
-
-        Menu() {
-            ItemStack border = item(Material.PURPLE_STAINED_GLASS_PANE, " ", NamedTextColor.WHITE);
-            for (int i : new int[]{0, 1, 7, 8, 9, 17, 18, 19, 25, 26}) inventory.setItem(i, border);
-            inventory.setItem(13, item(Material.NAME_TAG, "Здесь появятся титулы", NamedTextColor.GOLD));
-            inventory.setItem(CLOSE_SLOT, item(Material.BARRIER, "Закрыть", NamedTextColor.RED));
+        void paint(Player p){
+            String current=p.getPersistentDataContainer().getOrDefault(selected,PersistentDataType.STRING,"");
+            for(Choice c:CHOICES){
+                boolean active=current.equals(c.name());
+                inv.setItem(c.slot(),item(c.material(),c.name(),c.color(),active?"✓ Выбран":"Нажми, чтобы выбрать",active));
+            }
+            inv.setItem(RESET,item(Material.BARRIER,"Снять титул",RED,current.isEmpty()?"Титул не выбран":"Выбран • "+current,false));
+            ItemStack help=item(Material.BOOK,"Как выбрать титул?",GOLD,"Нажми для подсказки • Esc для выхода",false);
+            if(styled)help.editMeta(meta->meta.setItemModel(new NamespacedKey("fg","help")));
+            inv.setItem(HELP,help);
         }
-
-        private static ItemStack item(Material material, String name, NamedTextColor color) {
-            ItemStack stack = new ItemStack(material);
-            stack.editMeta(meta -> meta.displayName(Component.text(name, color)
-                .decoration(TextDecoration.ITALIC, false)));
-            return stack;
-        }
-
-        @Override
-        public Inventory getInventory() {
-            return inventory;
-        }
+        @Override public Inventory getInventory(){return inv;}
     }
 }

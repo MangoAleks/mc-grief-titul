@@ -1,11 +1,11 @@
 name: TitleMenu
-version: '0.1.0'
+version: '0.2.0'
 main: local.titlemenu.TitleMenu
 api-version: '1.21.11'
 commands:
   titul:
     aliases: [tituls]
-    description: Открывает тестовое меню титулов
+    description: Открывает меню титулов FG
     usage: /<command>
     permission: titlemenu.open
 permissions:
