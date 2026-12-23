@@ -32,7 +32,22 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     private static final int RESET=40, HELP=44, BACK=36;
     private static final String URL="http://127.0.0.1:28463/FG.zip";
     private final Set<UUID> ready=new HashSet<>(), requested=new HashSet<>(), waiting=new HashSet<>();
+    private static final int YES=20, PREVIEW=22, NO=24;
+    private static final String COST=Purchase.PRICE+" риликов";
     private NamespacedKey selected;
+    private final Map<String,NamespacedKey> ownership=new HashMap<>();
+
+    private boolean owns(Player p,String name){
+        NamespacedKey key=ownership.get(name);
+        return key!=null && p.getPersistentDataContainer().has(key,PersistentDataType.BYTE);
+    }
+
+    private void equip(Player p,Choice choice){
+        if(!owns(p,choice.name()))return;
+        p.getPersistentDataContainer().set(selected,PersistentDataType.STRING,choice.name());
+        refresh(p);
+        p.sendActionBar(Component.text("Выбран титул «"+choice.name()+"»",choice.color()));
+    }
     private HttpServer server;
     private byte[] hash;
 
@@ -225,7 +240,11 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             case "Potato PC" -> "Press F";
             default -> name;
         };
-        if(!mapped.equals(name))data.set(selected,PersistentDataType.STRING,mapped);
+        // Pre-shop selections do not imply a purchase. Never debit on join.
+        if(!owns(p,mapped)){
+            if(!name.isEmpty())data.remove(selected);
+            mapped="";
+        }else if(!mapped.equals(name))data.set(selected,PersistentDataType.STRING,mapped);
         chatTitles.put(p.getUniqueId(),chatText(mapped));
     }
 
@@ -233,6 +252,11 @@ public final class TitleMenu extends JavaPlugin implements Listener {
 
     @Override public void onEnable(){
         selected=new NamespacedKey(this,"title");
+        for(Category section:CATEGORIES)for(Choice c:section.choices()){
+            UUID id=UUID.nameUUIDFromBytes(c.name().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            if(ownership.put(c.name(),new NamespacedKey(this,"owned_"+id))!=null)
+                throw new IllegalStateException("Duplicate title "+c.name());
+        }
         for(Player player:Bukkit.getOnlinePlayers())refresh(player);
         expansion=new TitleExpansion();
         if(!expansion.register())throw new IllegalStateException("Cannot register fgtitle");
@@ -313,6 +337,11 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         e.setCancelled(true);
         if(!(e.getWhoClicked() instanceof Player p))return;
         int slot=e.getRawSlot();
+        if(menu.offer!=null){
+            if((slot==YES || slot==NO) && e.getClick()==org.bukkit.event.inventory.ClickType.LEFT)
+                confirm(p,menu,slot==YES);
+            return;
+        }
         Category target=menu.category==null?
             CATEGORIES.stream().filter(c->c.slot()==slot).findFirst().orElse(null):null;
         if(target!=null || (menu.category!=null && slot==BACK)){
@@ -323,7 +352,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             return;
         }
         if(slot==HELP){
-            p.sendMessage(Component.text("FG • Открой раздел и выбери титул. Барьер снимает титул. Esc закрывает меню.",GOLD));
+            p.sendMessage(Component.text("FG • Титул стоит 500 риликов. Купленные титулы можно менять бесплатно.",GOLD));
             return;
         }
         if(slot==RESET){
@@ -332,10 +361,44 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             refresh(p);menu.paint(p);return;
         }
         for(Choice c:menu.choices())if(c.slot()==slot){
-            p.getPersistentDataContainer().set(selected,PersistentDataType.STRING,c.name());
-            p.sendActionBar(Component.text("Выбран титул «"+c.name()+"»",c.color()));
-            refresh(p);menu.paint(p);return;
+            if(owns(p,c.name())){
+                equip(p,c);
+                menu.paint(p);
+            }else{
+                Bukkit.getScheduler().runTask(this,()->{
+                    if(p.isOnline() && p.getOpenInventory().getTopInventory().getHolder()==menu)
+                        p.openInventory(new Menu(p,menu.styled,menu.category,c).getInventory());
+                });
+            }
+            return;
         }
+    }
+
+    private void confirm(Player p,Menu menu,boolean yes){
+        Choice choice=menu.offer;
+        UUID id=p.getUniqueId();
+        var api=org.black_ixx.playerpoints.PlayerPoints.getInstance().getAPI();
+        var result=menu.purchase.resolve(yes,()->owns(p,choice.name()),()->api.look(id),
+            amount->api.take(id,amount),
+            ()->p.getPersistentDataContainer().set(ownership.get(choice.name()),PersistentDataType.BYTE,(byte)1));
+        switch(result){
+            case DUPLICATE -> {return;}
+            case INSUFFICIENT -> p.sendMessage(text("Не хватает риликов. Цена титула — "+COST+".",RED));
+            case FAILED -> p.sendMessage(text("PlayerPoints отклонил оплату. Титул не выдан.",RED));
+            case BOUGHT -> {
+                equip(p,choice);
+                p.saveData();
+                p.sendMessage(text("Куплен титул «",GREEN).append(titleOf(choice.name()))
+                    .append(text("» за "+COST+".",GREEN)));
+                getLogger().info("Purchased "+choice.name()+" by "+id+" for "+Purchase.PRICE);
+            }
+            case ALREADY_OWNED -> equip(p,choice);
+            case CANCELLED -> {}
+        }
+        Bukkit.getScheduler().runTask(this,()->{
+            if(p.isOnline() && p.getOpenInventory().getTopInventory().getHolder()==menu)
+                p.openInventory(new Menu(p,menu.styled,menu.category).getInventory());
+        });
     }
 
     @EventHandler public void drag(InventoryDragEvent e){
@@ -371,12 +434,23 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         private final Inventory inv;
         private final boolean styled;
         private final Category category;
+        private final Choice offer;
+        private final Purchase purchase;
         List<Choice> choices(){return category==null?List.of():category.choices();}
         Menu(Player player,boolean styled,Category category){
+            this(player,styled,category,null);
+        }
+        Menu(Player player,boolean styled,Category category,Choice offer){
+            this.offer=offer;
+            this.purchase=offer==null?null:new Purchase();
             this.category=category;
             this.styled=styled;
             String heading=category==null?"ТИТУЛЫ":category.name().toUpperCase(Locale.ROOT);
             char background=category==null?'\uE101':(char)(0xE200+category.slot());
+            if(offer!=null){
+                heading="Купить за "+Purchase.PRICE+"?";
+                background='\uE2FF';
+            }
             Component title=styled?Component.text("\uE100"+background,WHITE).font(Key.key("fg:menu"))
                 :Component.text("       FG ",GOLD).decorate(TextDecoration.BOLD).append(Component.text("• "+heading,DARK_GRAY));
             inv=Bukkit.createInventory(this,54,title);
@@ -390,6 +464,12 @@ public final class TitleMenu extends JavaPlugin implements Listener {
                     pane.editMeta(meta->meta.setHideTooltip(true));
                     inv.setItem(s,pane);
                 }
+            }
+            if(offer!=null){
+                inv.setItem(YES,item(Material.LIME_CONCRETE,"Да, купить",GREEN,"Списать "+COST,false));
+                inv.setItem(NO,item(Material.RED_CONCRETE,"Нет, назад",RED,"Вернуться без покупки",false));
+                updateInfo(player);
+                return;
             }
             if(category!=null)inv.setItem(BACK,item(Material.ARROW,"Назад",GOLD,"К списку титулов",false));
             else for(Category section:CATEGORIES)
@@ -406,7 +486,9 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             String current=p.getPersistentDataContainer().getOrDefault(selected,PersistentDataType.STRING,"");
             for(Choice c:choices()){
                 boolean active=current.equals(c.name());
-                inv.setItem(c.slot(),item(c.material(),c.name(),c.color(),active?"✓ Выбран":"Нажми, чтобы выбрать",active));
+                boolean bought=owns(p,c.name());
+                String tip=active?"✓ Выбран":bought?"✓ Куплен • Выбрать":"Цена: "+COST;
+                inv.setItem(c.slot(),item(c.material(),c.name(),c.color(),tip,active));
             }
             updateInfo(p);
         }
@@ -418,6 +500,18 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             String current=p.getPersistentDataContainer().getOrDefault(selected,PersistentDataType.STRING,"");
             if(Objects.equals(shownBalance,points) && current.equals(shownTitle))return;
             String balance=java.text.NumberFormat.getIntegerInstance(Locale.US).format(points);
+            if(offer!=null){
+                int left=points-Purchase.PRICE;
+                String after=left<0?"Не хватает: "+(-left):"Останется: "+left;
+                ItemStack preview=item(offer.material(),offer.name(),offer.color(),COST,false);
+                preview.editMeta(meta->meta.lore(List.of(
+                    text("Цена: "+COST,GOLD),text("Ваш баланс: "+balance,WHITE),
+                    text(after,left<0?RED:GREEN),text("Покупка навсегда",GRAY))));
+                inv.setItem(PREVIEW,preview);
+                shownBalance=points;
+                shownTitle=current;
+                return;
+            }
             Component title=current.isEmpty()?text("Нет",GRAY):titleOf(current);
             ItemStack help=new ItemStack(Material.BOOK);
             help.editMeta(meta->{

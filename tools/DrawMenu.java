@@ -60,6 +60,12 @@ public class DrawMenu {
             case 'З' -> "11110/00001/00001/01110/00001/00001/11110";
             case 'У' -> "10001/10001/10001/01111/00001/00001/01110";
             case 'Л' -> "01111/01001/01001/01001/01001/01001/10001";
+            case 'К' -> "10001/10010/10100/11000/10100/10010/10001";
+            case 'П' -> "11111/10001/10001/10001/10001/10001/10001";
+            case 'Ь' -> "10000/10000/10000/11110/10001/10001/11110";
+            case '5' -> "11111/10000/10000/11110/00001/00001/11110";
+            case '0' -> "01110/10001/10011/10101/11001/10001/01110";
+            case '?' -> "01110/10001/00001/00010/00100/00000/00100";
             default -> throw new IllegalArgumentException("Unsupported heading: "+c);
         };
     }
@@ -116,7 +122,7 @@ public class DrawMenu {
         if(submenu)letters=heading.chars().mapToObj(c->letter((char)c)).toArray(String[]::new);
         for(int i=0;i<letters.length;i++) glyph(letters[i],88-letters.length*3+i*6,5,0x221c27,1);
         for(int x:new int[]{34,142}) frame(x,6,5,5,2,0xa98353);
-        for(int slot:submenu?new int[]{10,12,14,16,29,31,33}:new int[]{10,12,14,16,22,28,30,32,34}){
+        for(int slot:"КУПИТЬ ЗА 500?".equals(heading)?new int[]{20,22,24}:submenu?new int[]{10,12,14,16,29,31,33}:new int[]{10,12,14,16,22,28,30,32,34}){
             int x=8+18*(slot%9), y=18+18*(slot/9);
             frame(x-1,y-1,18,18,2,0xd7d5d4);frame(x-1,y-1,18,17,2,0x77757b);
             frame(x,y,16,16,1,0x585561);frame(x+1,y+1,15,15,1,0x97969b);
@@ -146,8 +152,8 @@ public class DrawMenu {
         var meta="""
             {"pack":{"description":"FG • Титулы","min_format":[75,0],"max_format":[75,0]}}
             """;
-        int[] slots={10,12,14,16,22,28,30,32,34};
-        String[] headings={"PVP","TOXIC","SYMBOLS","МЕМЫ","ВИЗУАЛЫ","MOOD","OCEAN","СТИХИИ","НОВЫЙ ГОД"};
+        int[] slots={10,12,14,16,22,28,30,32,34,255};
+        String[] headings={"PVP","TOXIC","SYMBOLS","МЕМЫ","ВИЗУАЛЫ","MOOD","OCEAN","СТИХИИ","НОВЫЙ ГОД","КУПИТЬ ЗА 500?"};
         var font=new StringBuilder("""
             {"providers":[{"type":"space","advances":{"\uE100":-24}},
              {"type":"bitmap","file":"fg:font/menu.png","height":152,"ascent":34,"chars":["\uE101"]}
