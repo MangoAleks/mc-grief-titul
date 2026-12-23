@@ -1,5 +1,5 @@
 name: TitleMenu
-version: '0.4.1'
+version: '0.5.0'
 main: local.titlemenu.TitleMenu
 depend: [PlaceholderAPI, PlayerPoints]
 api-version: '1.21.11'

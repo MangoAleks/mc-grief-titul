@@ -7,6 +7,8 @@ import java.util.*;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.*;
 import org.bukkit.command.Command;
@@ -27,7 +29,7 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public final class TitleMenu extends JavaPlugin implements Listener {
     private static final UUID PACK=UUID.fromString("863e0458-655f-4504-9bed-073b32f9645d");
-    private static final int RESET=40, HELP=44;
+    private static final int RESET=40, HELP=44, VISUALS_SLOT=22, BACK=36;
     private static final String URL="http://127.0.0.1:28463/FG.zip";
     private final Set<UUID> ready=new HashSet<>(), requested=new HashSet<>(), waiting=new HashSet<>();
     private NamespacedKey selected;
@@ -40,12 +42,46 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         new Choice(12,Material.WITHER_ROSE,"Тень",DARK_PURPLE),
         new Choice(14,Material.AMETHYST_SHARD,"Кристалл",LIGHT_PURPLE),
         new Choice(16,Material.SLIME_BALL,"Слайм",GREEN),
-        new Choice(22,Material.ENDER_EYE,"REALLYVISUALS",GOLD),
         new Choice(28,Material.PINK_TULIP,"Мечтатель",LIGHT_PURPLE),
         new Choice(30,Material.TRIDENT,"Повелитель морей",AQUA),
         new Choice(32,Material.BLAZE_POWDER,"Пламенный",GOLD),
         new Choice(34,Material.SNOWBALL,"Ледяной",BLUE)
     );
+
+    private static final List<Choice> VISUALS=List.of(
+        new Choice(10,Material.ENDER_EYE,"ReallyVisuals",GOLD),
+        new Choice(12,Material.AMETHYST_CLUSTER,"PulseVisuals",LIGHT_PURPLE),
+        new Choice(14,Material.EGG,"MayonezVIsuals",YELLOW),
+        new Choice(16,Material.ELYTRA,"FlyVisuals",AQUA),
+        new Choice(29,Material.SUNFLOWER,"HappyVisuals",GREEN),
+        new Choice(31,Material.SWEET_BERRIES,"Ket4upVisuals",RED),
+        new Choice(33,Material.QUARTZ,"WhiteVisuals",WHITE)
+    );
+    private static final LegacyComponentSerializer CHAT=LegacyComponentSerializer.builder()
+        .character('§').hexColors().useUnusualXRepeatedCharacterHexFormat().build();
+
+    private static Component label(String name,NamedTextColor fallback){
+        int[] colors=switch(name){
+            case "ReallyVisuals" -> new int[]{0xff7b1d,0xffffff};
+            case "PulseVisuals" -> new int[]{0x937aff,0xd3caff};
+            case "MayonezVIsuals" -> new int[]{0xffdc77,0xfff8dc};
+            case "FlyVisuals" -> new int[]{0x80b9ff,0xd3f1ff};
+            case "HappyVisuals" -> new int[]{0xffdf49,0x88fa93};
+            case "Ket4upVisuals" -> new int[]{0xff4545,0xffac66};
+            case "WhiteVisuals" -> new int[]{0xffffff,0xb6c4da};
+            default -> null;
+        };
+        if(colors==null)return text(name,fallback);
+        int split=name.length()-7;
+        return text(name.substring(0,split),WHITE).color(TextColor.color(colors[0]))
+            .append(text(name.substring(split),WHITE).color(TextColor.color(colors[1])));
+    }
+
+    private static Component titleOf(String name){
+        for(var list:List.of(CHOICES,VISUALS))
+            for(Choice c:list)if(c.name().equals(name))return label(name,c.color());
+        return Component.empty();
+    }
 
     // DreamChat can resolve placeholders on an async chat thread.
     private final Map<UUID,String> chatTitles=new java.util.concurrent.ConcurrentHashMap<>();
@@ -63,20 +99,15 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     }
 
     private static String chatText(String name){
-        if(name.equals("REALLYVISUALS"))return " §6REALLY§fVISUALS§r";
-        for(Choice choice:CHOICES){
-            if(name.equals(choice.name())){
-                return " "+net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(Component.text(name,choice.color()))+"§r";
-            }
-        }
-        return "";
+        String value=CHAT.serialize(titleOf(name));
+        return value.isEmpty()?"":" "+value+"§r";
     }
 
     private void refresh(Player p){
         var data=p.getPersistentDataContainer();
         String name=data.getOrDefault(selected,PersistentDataType.STRING,"");
-        if(name.equals("Всевидящий")){
-            name="REALLYVISUALS";
+        if(name.equals("Всевидящий") || name.equals("REALLYVISUALS")){
+            name="ReallyVisuals";
             data.set(selected,PersistentDataType.STRING,name);
         }
         chatTitles.put(p.getUniqueId(),chatText(name));
@@ -138,7 +169,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     }
 
     private void open(Player p,boolean styled){
-        p.openInventory(new Menu(p,styled).getInventory());
+        p.openInventory(new Menu(p,styled,false).getInventory());
     }
 
     @EventHandler public void packStatus(PlayerResourcePackStatusEvent e){
@@ -166,6 +197,13 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         e.setCancelled(true);
         if(!(e.getWhoClicked() instanceof Player p))return;
         int slot=e.getRawSlot();
+        if(slot==(menu.visuals?BACK:VISUALS_SLOT)){
+            Bukkit.getScheduler().runTask(this,()->{
+                if(p.isOnline() && p.getOpenInventory().getTopInventory().getHolder()==menu)
+                    p.openInventory(new Menu(p,menu.styled,!menu.visuals).getInventory());
+            });
+            return;
+        }
         if(slot==HELP){
             p.sendMessage(Component.text("FG • Выбери титул нажатием. Барьер снимает титул. Esc закрывает меню.",GOLD));
             return;
@@ -175,7 +213,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             p.sendActionBar(Component.text("Титул снят",RED));
             refresh(p);menu.paint(p);return;
         }
-        for(Choice c:CHOICES)if(c.slot()==slot){
+        for(Choice c:menu.choices())if(c.slot()==slot){
             p.getPersistentDataContainer().set(selected,PersistentDataType.STRING,c.name());
             p.sendActionBar(Component.text("Выбран титул «"+c.name()+"»",c.color()));
             refresh(p);menu.paint(p);return;
@@ -202,8 +240,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     private static ItemStack item(Material type,String name,NamedTextColor color,String tip,boolean active){
         ItemStack stack=new ItemStack(type);
         stack.editMeta(meta->{
-            Component label=name.equals("REALLYVISUALS")?
-                text("REALLY",GOLD).append(text("VISUALS",WHITE)):text(name,color);
+            Component label=label(name,color);
             meta.displayName(label.decorate(TextDecoration.BOLD));
             meta.lore(List.of(text(tip,active?GREEN:GRAY)));
             meta.setEnchantmentGlintOverride(active);
@@ -214,11 +251,13 @@ public final class TitleMenu extends JavaPlugin implements Listener {
 
     private final class Menu implements InventoryHolder {
         private final Inventory inv;
-        private final boolean styled;
-        Menu(Player player,boolean styled){
+        private final boolean styled,visuals;
+        List<Choice> choices(){return visuals?VISUALS:CHOICES;}
+        Menu(Player player,boolean styled,boolean visuals){
+            this.visuals=visuals;
             this.styled=styled;
-            Component title=styled?Component.text("\uE100\uE101",WHITE).font(Key.key("fg:menu"))
-                :Component.text("       FG ",GOLD).decorate(TextDecoration.BOLD).append(Component.text("• ТИТУЛЫ",DARK_GRAY));
+            Component title=styled?Component.text(visuals?"\uE100\uE102":"\uE100\uE101",WHITE).font(Key.key("fg:menu"))
+                :Component.text("       FG ",GOLD).decorate(TextDecoration.BOLD).append(Component.text(visuals?"• ВИЗУАЛЫ":"• ТИТУЛЫ",DARK_GRAY));
             inv=Bukkit.createInventory(this,54,title);
             if(!styled){
                 for(int s=0;s<54;s++){
@@ -231,6 +270,8 @@ public final class TitleMenu extends JavaPlugin implements Listener {
                     inv.setItem(s,pane);
                 }
             }
+            if(visuals)inv.setItem(BACK,item(Material.ARROW,"Назад",GOLD,"К списку титулов",false));
+            else inv.setItem(VISUALS_SLOT,item(Material.ENDER_EYE,"Визуалы",GOLD,"Нажми, чтобы открыть",false));
             ItemStack reset=new ItemStack(Material.BARRIER);
             reset.editMeta(meta->{
                 meta.displayName(text("Снять титул",RED));
@@ -241,7 +282,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         }
         void paint(Player p){
             String current=p.getPersistentDataContainer().getOrDefault(selected,PersistentDataType.STRING,"");
-            for(Choice c:CHOICES){
+            for(Choice c:choices()){
                 boolean active=current.equals(c.name());
                 inv.setItem(c.slot(),item(c.material(),c.name(),c.color(),active?"✓ Выбран":"Нажми, чтобы выбрать",active));
             }
@@ -255,10 +296,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             String current=p.getPersistentDataContainer().getOrDefault(selected,PersistentDataType.STRING,"");
             if(Objects.equals(shownBalance,points) && current.equals(shownTitle))return;
             String balance=java.text.NumberFormat.getIntegerInstance(Locale.US).format(points);
-            Component title=CHOICES.stream().filter(c->c.name().equals(current))
-                .map(c->c.name().equals("REALLYVISUALS")?
-                    text("REALLY",GOLD).append(text("VISUALS",WHITE)):text(c.name(),c.color()))
-                .findFirst().orElse(text("Нет",GRAY));
+            Component title=current.isEmpty()?text("Нет",GRAY):titleOf(current);
             ItemStack help=new ItemStack(Material.BOOK);
             help.editMeta(meta->{
                 if(styled)meta.setItemModel(new NamespacedKey("fg","help"));

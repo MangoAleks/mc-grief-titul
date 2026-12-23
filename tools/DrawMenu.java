@@ -8,8 +8,8 @@ import javax.imageio.ImageIO;
 
 // Coordinates are relative to the vanilla six-row inventory.
 public class DrawMenu {
-    static final BufferedImage img = new BufferedImage(208, 152, BufferedImage.TYPE_INT_ARGB);
-    static final Graphics2D g = img.createGraphics();
+    static BufferedImage img;
+    static Graphics2D g;
     static final int ink=0x451826, rust=0x9c3821, amber=0xf87915, gold=0xffac27,
         light=0xffe791, steel=0x717583, paper=0xb6b5b5, white=0xeeeeee;
     static void rect(int x,int y,int w,int h,int c){
@@ -29,7 +29,9 @@ public class DrawMenu {
             y+=scale;
         }
     }
-    static void draw(){
+    static void draw(boolean visuals){
+        img=new BufferedImage(208,152,BufferedImage.TYPE_INT_ARGB);
+        g=img.createGraphics();
         g.translate(16,21);
         frame(-12,-5,200,138,10,ink);
         frame(-11,-4,198,136,10,rust);
@@ -76,9 +78,13 @@ public class DrawMenu {
             "10001/10001/10001/01111/00001/00001/01110",
             "01111/01001/01001/01001/01001/01001/10001",
             "100001/100001/100001/111001/100101/100101/111001"};
-        for(int i=0;i<letters.length;i++) glyph(letters[i],70+i*6,5,0x221c27,1);
+        if(visuals)letters=new String[]{
+            "11110/10001/10001/11110/10001/10001/11110",letters[1],
+            "11110/00001/00001/01110/00001/00001/11110",letters[3],
+            "01110/10001/10001/11111/10001/10001/10001",letters[4],letters[5]};
+        for(int i=0;i<letters.length;i++) glyph(letters[i],(visuals?67:70)+i*6,5,0x221c27,1);
         for(int x:new int[]{34,142}) frame(x,6,5,5,2,0xa98353);
-        for(int slot:new int[]{10,12,14,16,22,28,30,32,34}){
+        for(int slot:visuals?new int[]{10,12,14,16,29,31,33}:new int[]{10,12,14,16,22,28,30,32,34}){
             int x=8+18*(slot%9), y=18+18*(slot/9);
             frame(x-1,y-1,18,18,2,0xd7d5d4);frame(x-1,y-1,18,17,2,0x77757b);
             frame(x,y,16,16,1,0x585561);frame(x+1,y+1,15,15,1,0x97969b);
@@ -92,7 +98,7 @@ public class DrawMenu {
         var item=new ZipEntry(path);item.setTime(0);zip.putNextEntry(item);zip.write(content);zip.closeEntry();
     }
     public static void main(String[] args)throws Exception{
-        draw();
+        draw(false);
         var help=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB);
         Graphics2D icon=help.createGraphics();
         icon.setColor(new Color(ink)); icon.fillRect(3,2,10,12);
@@ -105,17 +111,22 @@ public class DrawMenu {
         var iconPng=new ByteArrayOutputStream();ImageIO.write(help,"png",iconPng);
         var png=new ByteArrayOutputStream();ImageIO.write(img,"png",png);
         Files.write(Path.of("build/FG.png"),png.toByteArray());
+        draw(true);
+        var visuals=new ByteArrayOutputStream();ImageIO.write(img,"png",visuals);
+        Files.write(Path.of("build/Visuals.png"),visuals.toByteArray());
         var meta="""
             {"pack":{"description":"FG • Титулы","min_format":[75,0],"max_format":[75,0]}}
             """;
         var font="""
             {"providers":[{"type":"space","advances":{"\uE100":-24}},
-             {"type":"bitmap","file":"fg:font/menu.png","height":152,"ascent":34,"chars":["\uE101"]}]}
+             {"type":"bitmap","file":"fg:font/menu.png","height":152,"ascent":34,"chars":["\uE101"]},
+             {"type":"bitmap","file":"fg:font/visuals.png","height":152,"ascent":34,"chars":["\uE102"]}]}
             """;
         try(var zip=new ZipOutputStream(Files.newOutputStream(Path.of("build/FG.zip")))){
             entry(zip,"pack.mcmeta",meta.getBytes(StandardCharsets.UTF_8));
             entry(zip,"assets/fg/font/menu.json",font.getBytes(StandardCharsets.UTF_8));
             entry(zip,"assets/fg/textures/font/menu.png",png.toByteArray());
+            entry(zip,"assets/fg/textures/font/visuals.png",visuals.toByteArray());
             entry(zip,"assets/fg/textures/item/help.png",iconPng.toByteArray());
             entry(zip,"assets/fg/items/help.json","""
                 {"model":{"type":"minecraft:model","model":"fg:item/help"}}
