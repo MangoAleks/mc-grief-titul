@@ -49,70 +49,70 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     );
     private static final List<Category> CATEGORIES=List.of(
         new Category(10,Material.ENCHANTED_GOLDEN_APPLE,"PVP",RED,List.of(
-            new Choice(10,Material.ENCHANTED_GOLDEN_APPLE,"Immortal",GOLD),
-            new Choice(12,Material.DIAMOND_SWORD,"Duelist",AQUA),
-            new Choice(14,Material.SHIELD,"Unbreakable",BLUE),
+            new Choice(10,Material.ENCHANTED_GOLDEN_APPLE,"God Mode",GOLD),
+            new Choice(12,Material.DIAMOND_SWORD,"Fighter",AQUA),
+            new Choice(14,Material.SHIELD,"Tank",BLUE),
             new Choice(16,Material.CROSSBOW,"Sniper",DARK_GREEN),
-            new Choice(29,Material.TOTEM_OF_UNDYING,"Half a Heart",YELLOW),
-            new Choice(31,Material.NETHERITE_AXE,"Critical Hit",DARK_RED),
-            new Choice(33,Material.END_CRYSTAL,"Crystal Ace",LIGHT_PURPLE))),
+            new Choice(29,Material.TOTEM_OF_UNDYING,"1 HP",YELLOW),
+            new Choice(31,Material.NETHERITE_AXE,"Crit",DARK_RED),
+            new Choice(33,Material.END_CRYSTAL,"Pro",LIGHT_PURPLE))),
         new Category(12,Material.WITHER_ROSE,"TOXIC",GREEN,List.of(
             new Choice(10,Material.WITHER_ROSE,"Shadow",DARK_PURPLE),
-            new Choice(12,Material.SPIDER_EYE,"Tilted",RED),
-            new Choice(14,Material.POISONOUS_POTATO,"Venom",GREEN),
-            new Choice(16,Material.FERMENTED_SPIDER_EYE,"Salty",LIGHT_PURPLE),
-            new Choice(29,Material.TNT,"Rage Quit",DARK_RED),
-            new Choice(31,Material.ROTTEN_FLESH,"Skill Issue",GOLD),
+            new Choice(12,Material.SPIDER_EYE,"Mad",RED),
+            new Choice(14,Material.POISONOUS_POTATO,"Poison",GREEN),
+            new Choice(16,Material.FERMENTED_SPIDER_EYE,"Angry",LIGHT_PURPLE),
+            new Choice(29,Material.TNT,"Rage",DARK_RED),
+            new Choice(31,Material.ROTTEN_FLESH,"No Skill",GOLD),
             new Choice(33,Material.CREEPER_HEAD,"Toxic",DARK_GREEN))),
         new Category(14,Material.AMETHYST_SHARD,"Symbols",LIGHT_PURPLE,List.of(
             new Choice(10,Material.NETHER_STAR,"★ Star",YELLOW),
             new Choice(12,Material.HEART_OF_THE_SEA,"♥ Heart",RED),
-            new Choice(14,Material.AMETHYST_SHARD,"✦ Spark",LIGHT_PURPLE),
-            new Choice(16,Material.IRON_SWORD,"⚔ Blades",GRAY),
-            new Choice(29,Material.SNOWBALL,"❄ Snowflake",AQUA),
-            new Choice(31,Material.GOLDEN_HELMET,"♛ Crown",GOLD),
-            new Choice(33,Material.ENDER_PEARL,"∞ Infinity",DARK_AQUA))),
+            new Choice(14,Material.AMETHYST_SHARD,"✦ Magic",LIGHT_PURPLE),
+            new Choice(16,Material.IRON_SWORD,"⚔ Sword",GRAY),
+            new Choice(29,Material.SNOWBALL,"❄ Snow",AQUA),
+            new Choice(31,Material.GOLDEN_HELMET,"♛ King",GOLD),
+            new Choice(33,Material.ENDER_PEARL,"∞ Forever",DARK_AQUA))),
         new Category(16,Material.SLIME_BALL,"Мемы",YELLOW,List.of(
             new Choice(10,Material.SLIME_BALL,"Slime",GREEN),
-            new Choice(12,Material.BREAD,"Bread Enjoyer",GOLD),
+            new Choice(12,Material.BREAD,"Bread",GOLD),
             new Choice(14,Material.PUFFERFISH,"Sus",YELLOW),
-            new Choice(16,Material.COOKED_CHICKEN,"Chicken Jockey",WHITE),
+            new Choice(16,Material.COOKED_CHICKEN,"Chicken",WHITE),
             new Choice(29,Material.POTATO,"Potato PC",GOLD),
-            new Choice(31,Material.MILK_BUCKET,"Got Milk?",AQUA),
-            new Choice(33,Material.TURTLE_HELMET,"Totally Not Lag",DARK_GREEN))),
+            new Choice(31,Material.MILK_BUCKET,"Milk",AQUA),
+            new Choice(33,Material.TURTLE_HELMET,"No Lag",DARK_GREEN))),
         new Category(22,Material.ENDER_EYE,"Визуалы",GOLD,VISUALS),
         new Category(28,Material.PINK_TULIP,"Mood",LIGHT_PURPLE,List.of(
-            new Choice(10,Material.PINK_TULIP,"Dreamer",LIGHT_PURPLE),
-            new Choice(12,Material.SUNFLOWER,"Sunshine",YELLOW),
-            new Choice(14,Material.RED_BED,"Five More Minutes",RED),
-            new Choice(16,Material.COOKIE,"Chill Mode",GOLD),
-            new Choice(29,Material.LILY_OF_THE_VALLEY,"Serenity",WHITE),
-            new Choice(31,Material.JUKEBOX,"My Own Beat",DARK_PURPLE),
-            new Choice(33,Material.HONEY_BOTTLE,"Sweet Life",GOLD))),
+            new Choice(10,Material.PINK_TULIP,"Dream",LIGHT_PURPLE),
+            new Choice(12,Material.SUNFLOWER,"Sun",YELLOW),
+            new Choice(14,Material.RED_BED,"Sleep",RED),
+            new Choice(16,Material.COOKIE,"Chill",GOLD),
+            new Choice(29,Material.LILY_OF_THE_VALLEY,"Peace",WHITE),
+            new Choice(31,Material.JUKEBOX,"Music",DARK_PURPLE),
+            new Choice(33,Material.HONEY_BOTTLE,"Sweet",GOLD))),
         new Category(30,Material.TRIDENT,"Ocean",AQUA,List.of(
-            new Choice(10,Material.TRIDENT,"Lord of the Seas",AQUA),
-            new Choice(12,Material.PRISMARINE_SHARD,"High Tide",DARK_AQUA),
-            new Choice(14,Material.NAUTILUS_SHELL,"Pearl Diver",GOLD),
-            new Choice(16,Material.TROPICAL_FISH,"Coral Reef",YELLOW),
+            new Choice(10,Material.TRIDENT,"Sea King",AQUA),
+            new Choice(12,Material.PRISMARINE_SHARD,"Wave",DARK_AQUA),
+            new Choice(14,Material.NAUTILUS_SHELL,"Pearl",GOLD),
+            new Choice(16,Material.TROPICAL_FISH,"Fish",YELLOW),
             new Choice(29,Material.DARK_OAK_BOAT,"Pirate",DARK_GRAY),
-            new Choice(31,Material.HEART_OF_THE_SEA,"Atlantean",BLUE),
-            new Choice(33,Material.SEA_LANTERN,"Lighthouse",WHITE))),
+            new Choice(31,Material.HEART_OF_THE_SEA,"Aqua",BLUE),
+            new Choice(33,Material.SEA_LANTERN,"Light",WHITE))),
         new Category(32,Material.BLAZE_POWDER,"Стихии",GOLD,List.of(
-            new Choice(10,Material.BLAZE_POWDER,"Blazing",GOLD),
+            new Choice(10,Material.BLAZE_POWDER,"Fire",GOLD),
             new Choice(12,Material.AMETHYST_SHARD,"Crystal",LIGHT_PURPLE),
-            new Choice(14,Material.WATER_BUCKET,"Whirlpool",AQUA),
-            new Choice(16,Material.WIND_CHARGE,"Hurricane",WHITE),
-            new Choice(29,Material.MOSS_BLOCK,"Forest Spirit",GREEN),
-            new Choice(31,Material.LIGHTNING_ROD,"Thunderlord",YELLOW),
+            new Choice(14,Material.WATER_BUCKET,"Water",AQUA),
+            new Choice(16,Material.WIND_CHARGE,"Wind",WHITE),
+            new Choice(29,Material.MOSS_BLOCK,"Nature",GREEN),
+            new Choice(31,Material.LIGHTNING_ROD,"Thunder",YELLOW),
             new Choice(33,Material.MAGMA_CREAM,"Magma",RED))),
         new Category(34,Material.SNOWBALL,"Новый год",AQUA,List.of(
-            new Choice(10,Material.SNOWBALL,"Frostborn",BLUE),
-            new Choice(12,Material.SPRUCE_SAPLING,"Evergreen",GREEN),
-            new Choice(14,Material.SWEET_BERRIES,"Santa Claus",RED),
-            new Choice(16,Material.BLUE_ICE,"Snow Maiden",AQUA),
-            new Choice(29,Material.FIREWORK_ROCKET,"Fireworks",GOLD),
+            new Choice(10,Material.SNOWBALL,"Ice",BLUE),
+            new Choice(12,Material.SPRUCE_SAPLING,"Tree",GREEN),
+            new Choice(14,Material.SWEET_BERRIES,"Santa",RED),
+            new Choice(16,Material.BLUE_ICE,"Snow Girl",AQUA),
+            new Choice(29,Material.FIREWORK_ROCKET,"Boom",GOLD),
             new Choice(31,Material.CARVED_PUMPKIN,"Snowman",WHITE),
-            new Choice(33,Material.GOLDEN_CARROT,"Midnight Wish",YELLOW)))
+            new Choice(33,Material.GOLDEN_CARROT,"Wish",YELLOW)))
     );
 
     private static final LegacyComponentSerializer CHAT=LegacyComponentSerializer.builder()
@@ -167,14 +167,58 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         String mapped=switch(name){
             case "Всевидящий","REALLYVISUALS" -> "ReallyVisuals";
             case "MayonezVIsuals" -> "MayonezVisuals";
-            case "Бессмертный" -> "Immortal";
+            case "Бессмертный" -> "God Mode";
             case "Тень" -> "Shadow";
             case "Кристалл" -> "Crystal";
             case "Слайм" -> "Slime";
-            case "Мечтатель" -> "Dreamer";
-            case "Повелитель морей" -> "Lord of the Seas";
-            case "Пламенный" -> "Blazing";
-            case "Ледяной" -> "Frostborn";
+            case "Мечтатель" -> "Dream";
+            case "Повелитель морей" -> "Sea King";
+            case "Пламенный" -> "Fire";
+            case "Ледяной" -> "Ice";
+            case "Immortal" -> "God Mode";
+            case "Duelist" -> "Fighter";
+            case "Unbreakable" -> "Tank";
+            case "Half a Heart" -> "1 HP";
+            case "Critical Hit" -> "Crit";
+            case "Crystal Ace" -> "Pro";
+            case "Tilted" -> "Mad";
+            case "Venom" -> "Poison";
+            case "Salty" -> "Angry";
+            case "Rage Quit" -> "Rage";
+            case "Skill Issue" -> "No Skill";
+            case "✦ Spark" -> "✦ Magic";
+            case "⚔ Blades" -> "⚔ Sword";
+            case "❄ Snowflake" -> "❄ Snow";
+            case "♛ Crown" -> "♛ King";
+            case "∞ Infinity" -> "∞ Forever";
+            case "Bread Enjoyer" -> "Bread";
+            case "Chicken Jockey" -> "Chicken";
+            case "Got Milk?" -> "Milk";
+            case "Totally Not Lag" -> "No Lag";
+            case "Dreamer" -> "Dream";
+            case "Sunshine" -> "Sun";
+            case "Five More Minutes" -> "Sleep";
+            case "Chill Mode" -> "Chill";
+            case "Serenity" -> "Peace";
+            case "My Own Beat" -> "Music";
+            case "Sweet Life" -> "Sweet";
+            case "Lord of the Seas" -> "Sea King";
+            case "High Tide" -> "Wave";
+            case "Pearl Diver" -> "Pearl";
+            case "Coral Reef" -> "Fish";
+            case "Atlantean" -> "Aqua";
+            case "Lighthouse" -> "Light";
+            case "Blazing" -> "Fire";
+            case "Whirlpool" -> "Water";
+            case "Hurricane" -> "Wind";
+            case "Forest Spirit" -> "Nature";
+            case "Thunderlord" -> "Thunder";
+            case "Frostborn" -> "Ice";
+            case "Evergreen" -> "Tree";
+            case "Santa Claus" -> "Santa";
+            case "Snow Maiden" -> "Snow Girl";
+            case "Fireworks" -> "Boom";
+            case "Midnight Wish" -> "Wish";
             default -> name;
         };
         if(!mapped.equals(name))data.set(selected,PersistentDataType.STRING,mapped);
