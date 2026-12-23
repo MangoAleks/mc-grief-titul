@@ -51,7 +51,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     private static final List<Choice> VISUALS=List.of(
         new Choice(10,Material.ENDER_EYE,"ReallyVisuals",GOLD),
         new Choice(12,Material.AMETHYST_CLUSTER,"PulseVisuals",LIGHT_PURPLE),
-        new Choice(14,Material.EGG,"MayonezVIsuals",YELLOW),
+        new Choice(14,Material.EGG,"MayonezVisuals",YELLOW),
         new Choice(16,Material.ELYTRA,"FlyVisuals",AQUA),
         new Choice(29,Material.SUNFLOWER,"HappyVisuals",GREEN),
         new Choice(31,Material.SWEET_BERRIES,"Ket4upVisuals",RED),
@@ -64,7 +64,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         int[] colors=switch(name){
             case "ReallyVisuals" -> new int[]{0xff7b1d,0xffffff};
             case "PulseVisuals" -> new int[]{0x937aff,0xd3caff};
-            case "MayonezVIsuals" -> new int[]{0xffdc77,0xfff8dc};
+            case "MayonezVisuals" -> new int[]{0xffdc77,0xfff8dc};
             case "FlyVisuals" -> new int[]{0x80b9ff,0xd3f1ff};
             case "HappyVisuals" -> new int[]{0xffdf49,0x88fa93};
             case "Ket4upVisuals" -> new int[]{0xff4545,0xffac66};
@@ -108,6 +108,10 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         String name=data.getOrDefault(selected,PersistentDataType.STRING,"");
         if(name.equals("Всевидящий") || name.equals("REALLYVISUALS")){
             name="ReallyVisuals";
+            data.set(selected,PersistentDataType.STRING,name);
+        }
+        if(name.equals("MayonezVIsuals")){
+            name="MayonezVisuals";
             data.set(selected,PersistentDataType.STRING,name);
         }
         chatTitles.put(p.getUniqueId(),chatText(name));
