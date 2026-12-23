@@ -231,6 +231,12 @@ public final class TitleMenu extends JavaPlugin implements Listener {
                     inv.setItem(s,pane);
                 }
             }
+            ItemStack reset=new ItemStack(Material.BARRIER);
+            reset.editMeta(meta->{
+                meta.displayName(text("Снять титул",RED));
+                meta.lore(List.of(text("Купленные титулы сохранятся.",GRAY)));
+            });
+            inv.setItem(RESET,reset);
             paint(player);
         }
         void paint(Player p){
@@ -239,7 +245,6 @@ public final class TitleMenu extends JavaPlugin implements Listener {
                 boolean active=current.equals(c.name());
                 inv.setItem(c.slot(),item(c.material(),c.name(),c.color(),active?"✓ Выбран":"Нажми, чтобы выбрать",active));
             }
-            inv.setItem(RESET,item(Material.BARRIER,"Снять титул",RED,current.isEmpty()?"Титул не выбран":"Выбран • "+current,false));
             updateInfo(p);
         }
 
