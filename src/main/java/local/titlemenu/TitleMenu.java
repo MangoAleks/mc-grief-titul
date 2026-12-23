@@ -27,7 +27,7 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public final class TitleMenu extends JavaPlugin implements Listener {
     private static final UUID PACK=UUID.fromString("863e0458-655f-4504-9bed-073b32f9645d");
-    private static final int RESET=49, HELP=53;
+    private static final int RESET=40, HELP=44;
     private static final String URL="http://127.0.0.1:28463/FG.zip";
     private final Set<UUID> ready=new HashSet<>(), requested=new HashSet<>(), waiting=new HashSet<>();
     private NamespacedKey selected;
