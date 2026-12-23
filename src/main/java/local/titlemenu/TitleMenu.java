@@ -90,6 +90,12 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         expansion=new TitleExpansion();
         if(!expansion.register())throw new IllegalStateException("Cannot register fgtitle");
         getServer().getPluginManager().registerEvents(this,this);
+        Bukkit.getScheduler().runTaskTimer(this,()->{
+            for(Player player:Bukkit.getOnlinePlayers()){
+                if(player.getOpenInventory().getTopInventory().getHolder() instanceof Menu menu)
+                    menu.updateInfo(player);
+            }
+        },40L,40L);
         try(var in=Objects.requireNonNull(getResource("FG.zip"))){
             byte[] data=in.readAllBytes();
             hash=MessageDigest.getInstance("SHA-1").digest(data);
@@ -234,8 +240,30 @@ public final class TitleMenu extends JavaPlugin implements Listener {
                 inv.setItem(c.slot(),item(c.material(),c.name(),c.color(),active?"✓ Выбран":"Нажми, чтобы выбрать",active));
             }
             inv.setItem(RESET,item(Material.BARRIER,"Снять титул",RED,current.isEmpty()?"Титул не выбран":"Выбран • "+current,false));
-            ItemStack help=item(Material.BOOK,"Как выбрать титул?",GOLD,"Нажми для подсказки • Esc для выхода",false);
-            if(styled)help.editMeta(meta->meta.setItemModel(new NamespacedKey("fg","help")));
+            updateInfo(p);
+        }
+
+        private Integer shownBalance;
+        private String shownTitle;
+        void updateInfo(Player p){
+            int points=org.black_ixx.playerpoints.PlayerPoints.getInstance().getAPI().look(p.getUniqueId());
+            String current=p.getPersistentDataContainer().getOrDefault(selected,PersistentDataType.STRING,"");
+            if(Objects.equals(shownBalance,points) && current.equals(shownTitle))return;
+            String balance=java.text.NumberFormat.getIntegerInstance(Locale.US).format(points);
+            Component title=CHOICES.stream().filter(c->c.name().equals(current))
+                .map(c->c.name().equals("REALLYVISUALS")?
+                    text("REALLY",GOLD).append(text("VISUALS",WHITE)):text(c.name(),c.color()))
+                .findFirst().orElse(text("Нет",GRAY));
+            ItemStack help=new ItemStack(Material.BOOK);
+            help.editMeta(meta->{
+                if(styled)meta.setItemModel(new NamespacedKey("fg","help"));
+                meta.displayName(text("ИНФОРМАЦИЯ",GOLD));
+                meta.lore(List.of(Component.empty(),
+                    text("Ваш баланс: ",WHITE).append(text(balance,GOLD)).append(text(" \uA403",WHITE)),
+                    text("Активный титул: ",WHITE).append(title)));
+            });
+            shownBalance=points;
+            shownTitle=current;
             inv.setItem(HELP,help);
         }
         @Override public Inventory getInventory(){return inv;}
