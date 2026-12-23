@@ -4,6 +4,13 @@ import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.security.MessageDigest;
 import java.util.*;
+import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
+import io.papermc.paper.registry.data.dialog.input.DialogInput;
+import io.papermc.paper.registry.data.dialog.type.DialogType;
+import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -327,7 +334,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         ready.remove(id);requested.remove(id);waiting.remove(id);chatTitles.remove(id);
     }
 
-    private static final int MINE=22, PREV=38, NEXT=42, PAGE_SIZE=21;
+    private static final int MINE=22, PREV=38, NEXT=42, SEARCH=22, CLEAR=43;
     private static final String COLLECTION="Мои титулы";
 
     private List<Choice> purchased(Player player){
@@ -335,31 +342,79 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             .filter(choice->owns(player,choice.name())).toList();
     }
 
-    private static List<Choice> collectionPage(List<Choice> all,int page){
-        List<Choice> displayed=new ArrayList<>();
-        int first=page*PAGE_SIZE;
-        for(int i=0;i<PAGE_SIZE && first+i<all.size();i++){
-            Choice c=all.get(first+i);
-            int slot=10+(i/7)*9+i%7;
-            displayed.add(new Choice(slot,c.material(),c.name(),c.color()));
+    private static List<Category> collectionPages(List<Category> categories,
+            java.util.function.Predicate<Choice> owned,String query){
+        String key=query.strip().toLowerCase(Locale.ROOT);
+        List<Category> pages=new ArrayList<>();
+        for(Category section:categories){
+            List<Choice> matches=section.choices().stream().filter(owned)
+                .filter(c->c.name().toLowerCase(Locale.ROOT).contains(key)).toList();
+            if(!matches.isEmpty())
+                pages.add(new Category(section.slot(),section.icon(),section.name(),section.color(),matches));
         }
-        return List.copyOf(displayed);
+        return pages;
     }
 
-    private void openCollection(Player p,Menu source,int page){
+    private void openCollection(Player p,Menu source,int page,String query){
+        Bukkit.getScheduler().runTask(this,()->{
+            if(p.isOnline() && p.getOpenInventory().getTopInventory().getHolder()==source)
+                showCollection(p,source.styled,page,query);
+        });
+    }
+
+    private void showCollection(Player p,boolean styled,int page,String query){
+        List<Category> pages=collectionPages(CATEGORIES,c->owns(p,c.name()),query);
+        int count=Math.max(1,pages.size());
+        if(page<0 || page>=count)return;
+        Category section=pages.isEmpty()?new Category(MINE,Material.ENDER_CHEST,COLLECTION,GOLD,List.of()):pages.get(page);
+        Menu next=new Menu(p,styled,section);
+        next.page=page;
+        next.query=query;
+        String counter="Страница "+(page+1)+" / "+count;
+        if(page>0)next.inv.setItem(PREV,item(Material.ARROW,"Предыдущая страница",YELLOW,pages.get(page-1).name(),false));
+        if(page+1<count)next.inv.setItem(NEXT,item(Material.ARROW,"Следующая страница",YELLOW,pages.get(page+1).name(),false));
+        ItemStack search=item(Material.SPYGLASS,"Поиск",AQUA,counter,false);
+        search.editMeta(meta->meta.lore(List.of(
+            text(COLLECTION+" • "+section.name(),GOLD),text(counter,WHITE),
+            text(query.isEmpty()?"Поиск по всем покупкам":"Запрос: "+query,GRAY))));
+        next.inv.setItem(SEARCH,search);
+        if(!query.isEmpty())next.inv.setItem(CLEAR,item(Material.MILK_BUCKET,"Сбросить поиск",YELLOW,"Все покупки",false));
+        if(pages.isEmpty())next.inv.setItem(13,query.isEmpty()?
+            item(Material.PAPER,"Пока нет титулов",GRAY,"Купи титул в любом разделе",false):
+            item(Material.PAPER,"Ничего не найдено",GRAY,"Попробуй другой запрос",false));
+        p.openInventory(next.inv);
+    }
+
+    private void searchDialog(Player p,Menu source){
         Bukkit.getScheduler().runTask(this,()->{
             if(!p.isOnline() || p.getOpenInventory().getTopInventory().getHolder()!=source)return;
-            List<Choice> all=purchased(p);
-            int pages=Math.max(1,(all.size()+PAGE_SIZE-1)/PAGE_SIZE);
-            if(page<0 || page>=pages)return;
-            Category collection=new Category(MINE,Material.ENDER_CHEST,COLLECTION,GOLD,collectionPage(all,page));
-            Menu next=new Menu(p,source.styled,collection);
-            next.page=page;
-            String counter="Страница "+(page+1)+" / "+pages;
-            if(page>0)next.inv.setItem(PREV,item(Material.ARROW,"Предыдущая страница",YELLOW,counter,false));
-            if(page+1<pages)next.inv.setItem(NEXT,item(Material.ARROW,"Следующая страница",YELLOW,counter,false));
-            if(all.isEmpty())next.inv.setItem(MINE,item(Material.PAPER,"Пока нет титулов",GRAY,"Купи титул в любом разделе",false));
-            p.openInventory(next.inv);
+            UUID id=p.getUniqueId();
+            boolean styled=source.styled;
+            String previous=source.query;
+            int page=source.page;
+            var options=ClickCallback.Options.builder().uses(1).lifetime(java.time.Duration.ofMinutes(3)).build();
+            var handled=new java.util.concurrent.atomic.AtomicBoolean();
+            java.util.function.BiConsumer<net.kyori.adventure.audience.Audience,String> finish=(audience,value)->{
+                if(!(audience instanceof Player who) || !id.equals(who.getUniqueId()) ||
+                        !isEnabled() || !handled.compareAndSet(false,true))return;
+                String query=value==null?previous:value.strip().replaceAll("[\\p{Cntrl}§]","");
+                if(query.length()>40)query=query.substring(0,40);
+                String filter=query;
+                Bukkit.getScheduler().runTask(this,()->{
+                    if(who.isOnline())showCollection(who,styled,value==null?page:0,filter);
+                });
+            };
+            var input=DialogInput.text("query",text("Название или часть названия",WHITE))
+                .initial(previous).maxLength(40).build();
+            var find=ActionButton.builder(text("Найти",GREEN)).action(DialogAction.customClick(
+                (reply,who)->finish.accept(who,Objects.toString(reply.getText("query"),"")),options)).build();
+            var cancel=ActionButton.builder(text("Отмена",RED)).action(DialogAction.customClick(
+                (reply,who)->finish.accept(who,null),options)).build();
+            var dialog=Dialog.create(factory->factory.empty()
+                .base(DialogBase.builder(text("Поиск по титулам",GOLD)).inputs(List.of(input)).build())
+                .type(DialogType.confirmation(find,cancel)));
+            p.closeInventory();
+            p.showDialog(dialog);
         });
     }
 
@@ -375,12 +430,14 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             return;
         }
         if(menu.category==null && slot==MINE){
-            openCollection(p,menu,0);
+            openCollection(p,menu,0,"");
             return;
         }
-        if(menu.category!=null && menu.category.slot()==MINE){
+        if(menu.page>=0){
+            if(slot==SEARCH){searchDialog(p,menu);return;}
+            if(slot==CLEAR && !menu.query.isEmpty()){openCollection(p,menu,0,"");return;}
             if(slot==PREV || slot==NEXT){
-                openCollection(p,menu,menu.page+(slot==NEXT?1:-1));
+                openCollection(p,menu,menu.page+(slot==NEXT?1:-1),menu.query);
                 return;
             }
             if(slot!=BACK && slot!=RESET && slot!=HELP){
@@ -484,7 +541,8 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         private final Inventory inv;
         private final boolean styled;
         private final Category category;
-        private int page;
+        private int page=-1;
+        private String query="";
         private final Choice offer;
         private final Purchase purchase;
         List<Choice> choices(){return category==null?List.of():category.choices();}
