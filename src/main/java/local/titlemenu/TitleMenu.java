@@ -29,7 +29,7 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 
 public final class TitleMenu extends JavaPlugin implements Listener {
     private static final UUID PACK=UUID.fromString("863e0458-655f-4504-9bed-073b32f9645d");
-    private static final int RESET=40, HELP=44, VISUALS_SLOT=22, BACK=36;
+    private static final int RESET=40, HELP=44, BACK=36;
     private static final String URL="http://127.0.0.1:28463/FG.zip";
     private final Set<UUID> ready=new HashSet<>(), requested=new HashSet<>(), waiting=new HashSet<>();
     private NamespacedKey selected;
@@ -37,17 +37,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     private byte[] hash;
 
     private record Choice(int slot, Material material, String name, NamedTextColor color) {}
-    private static final List<Choice> CHOICES=List.of(
-        new Choice(10,Material.ENCHANTED_GOLDEN_APPLE,"Бессмертный",GOLD),
-        new Choice(12,Material.WITHER_ROSE,"Тень",DARK_PURPLE),
-        new Choice(14,Material.AMETHYST_SHARD,"Кристалл",LIGHT_PURPLE),
-        new Choice(16,Material.SLIME_BALL,"Слайм",GREEN),
-        new Choice(28,Material.PINK_TULIP,"Мечтатель",LIGHT_PURPLE),
-        new Choice(30,Material.TRIDENT,"Повелитель морей",AQUA),
-        new Choice(32,Material.BLAZE_POWDER,"Пламенный",GOLD),
-        new Choice(34,Material.SNOWBALL,"Ледяной",BLUE)
-    );
-
+    private record Category(int slot, Material icon, String name, NamedTextColor color, List<Choice> choices) {}
     private static final List<Choice> VISUALS=List.of(
         new Choice(10,Material.ENDER_EYE,"ReallyVisuals",GOLD),
         new Choice(12,Material.AMETHYST_CLUSTER,"PulseVisuals",LIGHT_PURPLE),
@@ -57,6 +47,74 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         new Choice(31,Material.SWEET_BERRIES,"Ket4upVisuals",RED),
         new Choice(33,Material.QUARTZ,"WhiteVisuals",WHITE)
     );
+    private static final List<Category> CATEGORIES=List.of(
+        new Category(10,Material.ENCHANTED_GOLDEN_APPLE,"PVP",RED,List.of(
+            new Choice(10,Material.ENCHANTED_GOLDEN_APPLE,"Immortal",GOLD),
+            new Choice(12,Material.DIAMOND_SWORD,"Duelist",AQUA),
+            new Choice(14,Material.SHIELD,"Unbreakable",BLUE),
+            new Choice(16,Material.CROSSBOW,"Sniper",DARK_GREEN),
+            new Choice(29,Material.TOTEM_OF_UNDYING,"Half a Heart",YELLOW),
+            new Choice(31,Material.NETHERITE_AXE,"Critical Hit",DARK_RED),
+            new Choice(33,Material.END_CRYSTAL,"Crystal Ace",LIGHT_PURPLE))),
+        new Category(12,Material.WITHER_ROSE,"TOXIC",GREEN,List.of(
+            new Choice(10,Material.WITHER_ROSE,"Shadow",DARK_PURPLE),
+            new Choice(12,Material.SPIDER_EYE,"Tilted",RED),
+            new Choice(14,Material.POISONOUS_POTATO,"Venom",GREEN),
+            new Choice(16,Material.FERMENTED_SPIDER_EYE,"Salty",LIGHT_PURPLE),
+            new Choice(29,Material.TNT,"Rage Quit",DARK_RED),
+            new Choice(31,Material.ROTTEN_FLESH,"Skill Issue",GOLD),
+            new Choice(33,Material.CREEPER_HEAD,"Toxic",DARK_GREEN))),
+        new Category(14,Material.AMETHYST_SHARD,"Symbols",LIGHT_PURPLE,List.of(
+            new Choice(10,Material.NETHER_STAR,"★ Star",YELLOW),
+            new Choice(12,Material.HEART_OF_THE_SEA,"♥ Heart",RED),
+            new Choice(14,Material.AMETHYST_SHARD,"✦ Spark",LIGHT_PURPLE),
+            new Choice(16,Material.IRON_SWORD,"⚔ Blades",GRAY),
+            new Choice(29,Material.SNOWBALL,"❄ Snowflake",AQUA),
+            new Choice(31,Material.GOLDEN_HELMET,"♛ Crown",GOLD),
+            new Choice(33,Material.ENDER_PEARL,"∞ Infinity",DARK_AQUA))),
+        new Category(16,Material.SLIME_BALL,"Memes",YELLOW,List.of(
+            new Choice(10,Material.SLIME_BALL,"Slime",GREEN),
+            new Choice(12,Material.BREAD,"Bread Enjoyer",GOLD),
+            new Choice(14,Material.PUFFERFISH,"Sus",YELLOW),
+            new Choice(16,Material.COOKED_CHICKEN,"Chicken Jockey",WHITE),
+            new Choice(29,Material.POTATO,"Potato PC",GOLD),
+            new Choice(31,Material.MILK_BUCKET,"Got Milk?",AQUA),
+            new Choice(33,Material.TURTLE_HELMET,"Totally Not Lag",DARK_GREEN))),
+        new Category(22,Material.ENDER_EYE,"Visuals",GOLD,VISUALS),
+        new Category(28,Material.PINK_TULIP,"Mood",LIGHT_PURPLE,List.of(
+            new Choice(10,Material.PINK_TULIP,"Dreamer",LIGHT_PURPLE),
+            new Choice(12,Material.SUNFLOWER,"Sunshine",YELLOW),
+            new Choice(14,Material.RED_BED,"Five More Minutes",RED),
+            new Choice(16,Material.COOKIE,"Chill Mode",GOLD),
+            new Choice(29,Material.LILY_OF_THE_VALLEY,"Serenity",WHITE),
+            new Choice(31,Material.JUKEBOX,"My Own Beat",DARK_PURPLE),
+            new Choice(33,Material.HONEY_BOTTLE,"Sweet Life",GOLD))),
+        new Category(30,Material.TRIDENT,"Ocean",AQUA,List.of(
+            new Choice(10,Material.TRIDENT,"Lord of the Seas",AQUA),
+            new Choice(12,Material.PRISMARINE_SHARD,"High Tide",DARK_AQUA),
+            new Choice(14,Material.NAUTILUS_SHELL,"Pearl Diver",GOLD),
+            new Choice(16,Material.TROPICAL_FISH,"Coral Reef",YELLOW),
+            new Choice(29,Material.DARK_OAK_BOAT,"Pirate",DARK_GRAY),
+            new Choice(31,Material.HEART_OF_THE_SEA,"Atlantean",BLUE),
+            new Choice(33,Material.SEA_LANTERN,"Lighthouse",WHITE))),
+        new Category(32,Material.BLAZE_POWDER,"Elements",GOLD,List.of(
+            new Choice(10,Material.BLAZE_POWDER,"Blazing",GOLD),
+            new Choice(12,Material.AMETHYST_SHARD,"Crystal",LIGHT_PURPLE),
+            new Choice(14,Material.WATER_BUCKET,"Whirlpool",AQUA),
+            new Choice(16,Material.WIND_CHARGE,"Hurricane",WHITE),
+            new Choice(29,Material.MOSS_BLOCK,"Forest Spirit",GREEN),
+            new Choice(31,Material.LIGHTNING_ROD,"Thunderlord",YELLOW),
+            new Choice(33,Material.MAGMA_CREAM,"Magma",RED))),
+        new Category(34,Material.SNOWBALL,"New Year",AQUA,List.of(
+            new Choice(10,Material.SNOWBALL,"Frostborn",BLUE),
+            new Choice(12,Material.SPRUCE_SAPLING,"Evergreen",GREEN),
+            new Choice(14,Material.SWEET_BERRIES,"Santa Claus",RED),
+            new Choice(16,Material.BLUE_ICE,"Snow Maiden",AQUA),
+            new Choice(29,Material.FIREWORK_ROCKET,"Fireworks",GOLD),
+            new Choice(31,Material.CARVED_PUMPKIN,"Snowman",WHITE),
+            new Choice(33,Material.GOLDEN_CARROT,"Midnight Wish",YELLOW)))
+    );
+
     private static final LegacyComponentSerializer CHAT=LegacyComponentSerializer.builder()
         .character('§').hexColors().useUnusualXRepeatedCharacterHexFormat().build();
 
@@ -78,8 +136,8 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     }
 
     private static Component titleOf(String name){
-        for(var list:List.of(CHOICES,VISUALS))
-            for(Choice c:list)if(c.name().equals(name))return label(name,c.color());
+        for(Category category:CATEGORIES)
+            for(Choice c:category.choices())if(c.name().equals(name))return label(name,c.color());
         return Component.empty();
     }
 
@@ -106,15 +164,21 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     private void refresh(Player p){
         var data=p.getPersistentDataContainer();
         String name=data.getOrDefault(selected,PersistentDataType.STRING,"");
-        if(name.equals("Всевидящий") || name.equals("REALLYVISUALS")){
-            name="ReallyVisuals";
-            data.set(selected,PersistentDataType.STRING,name);
-        }
-        if(name.equals("MayonezVIsuals")){
-            name="MayonezVisuals";
-            data.set(selected,PersistentDataType.STRING,name);
-        }
-        chatTitles.put(p.getUniqueId(),chatText(name));
+        String mapped=switch(name){
+            case "Всевидящий","REALLYVISUALS" -> "ReallyVisuals";
+            case "MayonezVIsuals" -> "MayonezVisuals";
+            case "Бессмертный" -> "Immortal";
+            case "Тень" -> "Shadow";
+            case "Кристалл" -> "Crystal";
+            case "Слайм" -> "Slime";
+            case "Мечтатель" -> "Dreamer";
+            case "Повелитель морей" -> "Lord of the Seas";
+            case "Пламенный" -> "Blazing";
+            case "Ледяной" -> "Frostborn";
+            default -> name;
+        };
+        if(!mapped.equals(name))data.set(selected,PersistentDataType.STRING,mapped);
+        chatTitles.put(p.getUniqueId(),chatText(mapped));
     }
 
     @EventHandler public void join(org.bukkit.event.player.PlayerJoinEvent e){refresh(e.getPlayer());}
@@ -173,7 +237,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     }
 
     private void open(Player p,boolean styled){
-        p.openInventory(new Menu(p,styled,false).getInventory());
+        p.openInventory(new Menu(p,styled,null).getInventory());
     }
 
     @EventHandler public void packStatus(PlayerResourcePackStatusEvent e){
@@ -201,15 +265,17 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         e.setCancelled(true);
         if(!(e.getWhoClicked() instanceof Player p))return;
         int slot=e.getRawSlot();
-        if(slot==(menu.visuals?BACK:VISUALS_SLOT)){
+        Category target=menu.category==null?
+            CATEGORIES.stream().filter(c->c.slot()==slot).findFirst().orElse(null):null;
+        if(target!=null || (menu.category!=null && slot==BACK)){
             Bukkit.getScheduler().runTask(this,()->{
                 if(p.isOnline() && p.getOpenInventory().getTopInventory().getHolder()==menu)
-                    p.openInventory(new Menu(p,menu.styled,!menu.visuals).getInventory());
+                    p.openInventory(new Menu(p,menu.styled,target).getInventory());
             });
             return;
         }
         if(slot==HELP){
-            p.sendMessage(Component.text("FG • Выбери титул нажатием. Барьер снимает титул. Esc закрывает меню.",GOLD));
+            p.sendMessage(Component.text("FG • Открой раздел и выбери титул. Барьер снимает титул. Esc закрывает меню.",GOLD));
             return;
         }
         if(slot==RESET){
@@ -255,13 +321,16 @@ public final class TitleMenu extends JavaPlugin implements Listener {
 
     private final class Menu implements InventoryHolder {
         private final Inventory inv;
-        private final boolean styled,visuals;
-        List<Choice> choices(){return visuals?VISUALS:CHOICES;}
-        Menu(Player player,boolean styled,boolean visuals){
-            this.visuals=visuals;
+        private final boolean styled;
+        private final Category category;
+        List<Choice> choices(){return category==null?List.of():category.choices();}
+        Menu(Player player,boolean styled,Category category){
+            this.category=category;
             this.styled=styled;
-            Component title=styled?Component.text(visuals?"\uE100\uE102":"\uE100\uE101",WHITE).font(Key.key("fg:menu"))
-                :Component.text("       FG ",GOLD).decorate(TextDecoration.BOLD).append(Component.text(visuals?"• ВИЗУАЛЫ":"• ТИТУЛЫ",DARK_GRAY));
+            String heading=category==null?"ТИТУЛЫ":category.name().toUpperCase(Locale.ROOT);
+            char background=category==null?'\uE101':(char)(0xE200+category.slot());
+            Component title=styled?Component.text("\uE100"+background,WHITE).font(Key.key("fg:menu"))
+                :Component.text("       FG ",GOLD).decorate(TextDecoration.BOLD).append(Component.text("• "+heading,DARK_GRAY));
             inv=Bukkit.createInventory(this,54,title);
             if(!styled){
                 for(int s=0;s<54;s++){
@@ -274,8 +343,9 @@ public final class TitleMenu extends JavaPlugin implements Listener {
                     inv.setItem(s,pane);
                 }
             }
-            if(visuals)inv.setItem(BACK,item(Material.ARROW,"Назад",GOLD,"К списку титулов",false));
-            else inv.setItem(VISUALS_SLOT,item(Material.ENDER_EYE,"Визуалы",GOLD,"Нажми, чтобы открыть",false));
+            if(category!=null)inv.setItem(BACK,item(Material.ARROW,"Назад",GOLD,"К списку титулов",false));
+            else for(Category section:CATEGORIES)
+                inv.setItem(section.slot(),item(section.icon(),section.name(),section.color(),"Нажми, чтобы открыть",false));
             ItemStack reset=new ItemStack(Material.BARRIER);
             reset.editMeta(meta->{
                 meta.displayName(text("Снять титул",RED));

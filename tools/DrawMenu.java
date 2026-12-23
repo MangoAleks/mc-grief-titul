@@ -29,7 +29,33 @@ public class DrawMenu {
             y+=scale;
         }
     }
-    static void draw(boolean visuals){
+    private static String letter(char c){
+        return switch(c){
+            case 'A' -> "01110/10001/10001/11111/10001/10001/10001";
+            case 'B' -> "11110/10001/10001/11110/10001/10001/11110";
+            case 'C' -> "01111/10000/10000/10000/10000/10000/01111";
+            case 'D' -> "11110/10001/10001/10001/10001/10001/11110";
+            case 'E' -> "11111/10000/10000/11110/10000/10000/11111";
+            case 'I' -> "11111/00100/00100/00100/00100/00100/11111";
+            case 'L' -> "10000/10000/10000/10000/10000/10000/11111";
+            case 'M' -> "10001/11011/10101/10101/10001/10001/10001";
+            case 'N' -> "10001/11001/11001/10101/10011/10011/10001";
+            case 'O' -> "01110/10001/10001/10001/10001/10001/01110";
+            case 'P' -> "11110/10001/10001/11110/10000/10000/10000";
+            case 'R' -> "11110/10001/10001/11110/10100/10010/10001";
+            case 'S' -> "01111/10000/10000/01110/00001/00001/11110";
+            case 'T' -> "11111/00100/00100/00100/00100/00100/00100";
+            case 'U' -> "10001/10001/10001/10001/10001/10001/01110";
+            case 'V' -> "10001/10001/10001/10001/10001/01010/00100";
+            case 'W' -> "10001/10001/10001/10101/10101/10101/01010";
+            case 'X' -> "10001/10001/01010/00100/01010/10001/10001";
+            case 'Y' -> "10001/10001/01010/00100/00100/00100/00100";
+            case ' ' -> "00000/00000/00000/00000/00000/00000/00000";
+            default -> throw new IllegalArgumentException("Unsupported heading: "+c);
+        };
+    }
+    static void draw(String heading){
+        boolean submenu=heading!=null;
         img=new BufferedImage(208,152,BufferedImage.TYPE_INT_ARGB);
         g=img.createGraphics();
         g.translate(16,21);
@@ -78,13 +104,10 @@ public class DrawMenu {
             "10001/10001/10001/01111/00001/00001/01110",
             "01111/01001/01001/01001/01001/01001/10001",
             "100001/100001/100001/111001/100101/100101/111001"};
-        if(visuals)letters=new String[]{
-            "11110/10001/10001/11110/10001/10001/11110",letters[1],
-            "11110/00001/00001/01110/00001/00001/11110",letters[3],
-            "01110/10001/10001/11111/10001/10001/10001",letters[4],letters[5]};
-        for(int i=0;i<letters.length;i++) glyph(letters[i],(visuals?67:70)+i*6,5,0x221c27,1);
+        if(submenu)letters=heading.chars().mapToObj(c->letter((char)c)).toArray(String[]::new);
+        for(int i=0;i<letters.length;i++) glyph(letters[i],88-letters.length*3+i*6,5,0x221c27,1);
         for(int x:new int[]{34,142}) frame(x,6,5,5,2,0xa98353);
-        for(int slot:visuals?new int[]{10,12,14,16,29,31,33}:new int[]{10,12,14,16,22,28,30,32,34}){
+        for(int slot:submenu?new int[]{10,12,14,16,29,31,33}:new int[]{10,12,14,16,22,28,30,32,34}){
             int x=8+18*(slot%9), y=18+18*(slot/9);
             frame(x-1,y-1,18,18,2,0xd7d5d4);frame(x-1,y-1,18,17,2,0x77757b);
             frame(x,y,16,16,1,0x585561);frame(x+1,y+1,15,15,1,0x97969b);
@@ -98,7 +121,7 @@ public class DrawMenu {
         var item=new ZipEntry(path);item.setTime(0);zip.putNextEntry(item);zip.write(content);zip.closeEntry();
     }
     public static void main(String[] args)throws Exception{
-        draw(false);
+        draw(null);
         var help=new BufferedImage(16,16,BufferedImage.TYPE_INT_ARGB);
         Graphics2D icon=help.createGraphics();
         icon.setColor(new Color(ink)); icon.fillRect(3,2,10,12);
@@ -111,22 +134,29 @@ public class DrawMenu {
         var iconPng=new ByteArrayOutputStream();ImageIO.write(help,"png",iconPng);
         var png=new ByteArrayOutputStream();ImageIO.write(img,"png",png);
         Files.write(Path.of("build/FG.png"),png.toByteArray());
-        draw(true);
-        var visuals=new ByteArrayOutputStream();ImageIO.write(img,"png",visuals);
-        Files.write(Path.of("build/Visuals.png"),visuals.toByteArray());
         var meta="""
             {"pack":{"description":"FG • Титулы","min_format":[75,0],"max_format":[75,0]}}
             """;
-        var font="""
+        int[] slots={10,12,14,16,22,28,30,32,34};
+        String[] headings={"PVP","TOXIC","SYMBOLS","MEMES","VISUALS","MOOD","OCEAN","ELEMENTS","NEW YEAR"};
+        var font=new StringBuilder("""
             {"providers":[{"type":"space","advances":{"\uE100":-24}},
-             {"type":"bitmap","file":"fg:font/menu.png","height":152,"ascent":34,"chars":["\uE101"]},
-             {"type":"bitmap","file":"fg:font/visuals.png","height":152,"ascent":34,"chars":["\uE102"]}]}
-            """;
+             {"type":"bitmap","file":"fg:font/menu.png","height":152,"ascent":34,"chars":["\uE101"]}
+            """);
         try(var zip=new ZipOutputStream(Files.newOutputStream(Path.of("build/FG.zip")))){
             entry(zip,"pack.mcmeta",meta.getBytes(StandardCharsets.UTF_8));
-            entry(zip,"assets/fg/font/menu.json",font.getBytes(StandardCharsets.UTF_8));
             entry(zip,"assets/fg/textures/font/menu.png",png.toByteArray());
-            entry(zip,"assets/fg/textures/font/visuals.png",visuals.toByteArray());
+            for(int i=0;i<slots.length;i++){
+                draw(headings[i]);
+                var page=new ByteArrayOutputStream();ImageIO.write(img,"png",page);
+                String file="page_"+slots[i]+".png";
+                Files.write(Path.of("build",file),page.toByteArray());
+                entry(zip,"assets/fg/textures/font/"+file,page.toByteArray());
+                font.append("""
+                    ,{"type":"bitmap","file":"fg:font/%s","height":152,"ascent":34,"chars":["%c"]}
+                    """.formatted(file,0xE200+slots[i]));
+            }
+            entry(zip,"assets/fg/font/menu.json",font.append("]}").toString().getBytes(StandardCharsets.UTF_8));
             entry(zip,"assets/fg/textures/item/help.png",iconPng.toByteArray());
             entry(zip,"assets/fg/items/help.json","""
                 {"model":{"type":"minecraft:model","model":"fg:item/help"}}
