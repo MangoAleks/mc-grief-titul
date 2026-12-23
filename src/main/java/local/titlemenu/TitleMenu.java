@@ -72,7 +72,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             new Choice(29,Material.SNOWBALL,"❄ Snowflake",AQUA),
             new Choice(31,Material.GOLDEN_HELMET,"♛ Crown",GOLD),
             new Choice(33,Material.ENDER_PEARL,"∞ Infinity",DARK_AQUA))),
-        new Category(16,Material.SLIME_BALL,"Memes",YELLOW,List.of(
+        new Category(16,Material.SLIME_BALL,"Мемы",YELLOW,List.of(
             new Choice(10,Material.SLIME_BALL,"Slime",GREEN),
             new Choice(12,Material.BREAD,"Bread Enjoyer",GOLD),
             new Choice(14,Material.PUFFERFISH,"Sus",YELLOW),
@@ -80,7 +80,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             new Choice(29,Material.POTATO,"Potato PC",GOLD),
             new Choice(31,Material.MILK_BUCKET,"Got Milk?",AQUA),
             new Choice(33,Material.TURTLE_HELMET,"Totally Not Lag",DARK_GREEN))),
-        new Category(22,Material.ENDER_EYE,"Visuals",GOLD,VISUALS),
+        new Category(22,Material.ENDER_EYE,"Визуалы",GOLD,VISUALS),
         new Category(28,Material.PINK_TULIP,"Mood",LIGHT_PURPLE,List.of(
             new Choice(10,Material.PINK_TULIP,"Dreamer",LIGHT_PURPLE),
             new Choice(12,Material.SUNFLOWER,"Sunshine",YELLOW),
@@ -97,7 +97,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             new Choice(29,Material.DARK_OAK_BOAT,"Pirate",DARK_GRAY),
             new Choice(31,Material.HEART_OF_THE_SEA,"Atlantean",BLUE),
             new Choice(33,Material.SEA_LANTERN,"Lighthouse",WHITE))),
-        new Category(32,Material.BLAZE_POWDER,"Elements",GOLD,List.of(
+        new Category(32,Material.BLAZE_POWDER,"Стихии",GOLD,List.of(
             new Choice(10,Material.BLAZE_POWDER,"Blazing",GOLD),
             new Choice(12,Material.AMETHYST_SHARD,"Crystal",LIGHT_PURPLE),
             new Choice(14,Material.WATER_BUCKET,"Whirlpool",AQUA),
@@ -105,7 +105,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             new Choice(29,Material.MOSS_BLOCK,"Forest Spirit",GREEN),
             new Choice(31,Material.LIGHTNING_ROD,"Thunderlord",YELLOW),
             new Choice(33,Material.MAGMA_CREAM,"Magma",RED))),
-        new Category(34,Material.SNOWBALL,"New Year",AQUA,List.of(
+        new Category(34,Material.SNOWBALL,"Новый год",AQUA,List.of(
             new Choice(10,Material.SNOWBALL,"Frostborn",BLUE),
             new Choice(12,Material.SPRUCE_SAPLING,"Evergreen",GREEN),
             new Choice(14,Material.SWEET_BERRIES,"Santa Claus",RED),
