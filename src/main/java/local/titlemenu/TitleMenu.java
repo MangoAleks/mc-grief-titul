@@ -65,13 +65,13 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             new Choice(31,Material.ROTTEN_FLESH,"No Skill",GOLD),
             new Choice(33,Material.CREEPER_HEAD,"Toxic",DARK_GREEN))),
         new Category(14,Material.AMETHYST_SHARD,"Symbols",LIGHT_PURPLE,List.of(
-            new Choice(10,Material.NETHER_STAR,"★ Star",YELLOW),
-            new Choice(12,Material.HEART_OF_THE_SEA,"♥ Heart",RED),
-            new Choice(14,Material.AMETHYST_SHARD,"✦ Magic",LIGHT_PURPLE),
-            new Choice(16,Material.IRON_SWORD,"⚔ Sword",GRAY),
-            new Choice(29,Material.SNOWBALL,"❄ Snow",AQUA),
-            new Choice(31,Material.GOLDEN_HELMET,"♛ King",GOLD),
-            new Choice(33,Material.ENDER_PEARL,"∞ Forever",DARK_AQUA))),
+            new Choice(10,Material.NETHER_STAR,"★",YELLOW),
+            new Choice(12,Material.HEART_OF_THE_SEA,"♥",RED),
+            new Choice(14,Material.AMETHYST_SHARD,"✦",LIGHT_PURPLE),
+            new Choice(16,Material.IRON_SWORD,"⚔",GRAY),
+            new Choice(29,Material.SNOWBALL,"❄",AQUA),
+            new Choice(31,Material.GOLDEN_HELMET,"♛",GOLD),
+            new Choice(33,Material.ENDER_PEARL,"∞",DARK_AQUA))),
         new Category(16,Material.SLIME_BALL,"Мемы",YELLOW,List.of(
             new Choice(10,Material.SLIME_BALL,"Slime",GREEN),
             new Choice(12,Material.BREAD,"Bread",GOLD),
@@ -186,11 +186,11 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             case "Salty" -> "Angry";
             case "Rage Quit" -> "Rage";
             case "Skill Issue" -> "No Skill";
-            case "✦ Spark" -> "✦ Magic";
-            case "⚔ Blades" -> "⚔ Sword";
-            case "❄ Snowflake" -> "❄ Snow";
-            case "♛ Crown" -> "♛ King";
-            case "∞ Infinity" -> "∞ Forever";
+            case "✦ Spark","✦ Magic" -> "✦";
+            case "⚔ Blades","⚔ Sword" -> "⚔";
+            case "❄ Snowflake","❄ Snow" -> "❄";
+            case "♛ Crown","♛ King" -> "♛";
+            case "∞ Infinity","∞ Forever" -> "∞";
             case "Bread Enjoyer" -> "Bread";
             case "Chicken Jockey" -> "Chicken";
             case "Got Milk?" -> "Milk";
@@ -219,6 +219,8 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             case "Snow Maiden" -> "Snow Girl";
             case "Fireworks" -> "Boom";
             case "Midnight Wish" -> "Wish";
+            case "★ Star" -> "★";
+            case "♥ Heart" -> "♥";
             default -> name;
         };
         if(!mapped.equals(name))data.set(selected,PersistentDataType.STRING,mapped);
