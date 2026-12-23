@@ -57,8 +57,8 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             new Choice(31,Material.NETHERITE_AXE,"Crit",DARK_RED),
             new Choice(33,Material.END_CRYSTAL,"Pro",LIGHT_PURPLE))),
         new Category(12,Material.WITHER_ROSE,"TOXIC",GREEN,List.of(
-            new Choice(10,Material.WITHER_ROSE,"noob",DARK_PURPLE),
-            new Choice(12,Material.SPIDER_EYE,"ezz",RED),
+            new Choice(10,Material.WITHER_ROSE,"Noob",DARK_PURPLE),
+            new Choice(12,Material.SPIDER_EYE,"Ezz",RED),
             new Choice(14,Material.POISONOUS_POTATO,"Poison",GREEN),
             new Choice(16,Material.FERMENTED_SPIDER_EYE,"Angry",LIGHT_PURPLE),
             new Choice(29,Material.TNT,"Rage",DARK_RED),
@@ -168,7 +168,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             case "Всевидящий","REALLYVISUALS" -> "ReallyVisuals";
             case "MayonezVIsuals" -> "MayonezVisuals";
             case "Бессмертный" -> "God Mode";
-            case "Тень","Shadow" -> "noob";
+            case "Тень","Shadow","noob" -> "Noob";
             case "Кристалл" -> "Crystal";
             case "Слайм","Slime" -> "67";
             case "Мечтатель" -> "Dream";
@@ -181,7 +181,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             case "Half a Heart" -> "1 HP";
             case "Critical Hit" -> "Crit";
             case "Crystal Ace" -> "Pro";
-            case "Tilted","Mad" -> "ezz";
+            case "Tilted","Mad","ezz" -> "Ezz";
             case "Venom" -> "Poison";
             case "Salty" -> "Angry";
             case "Rage Quit" -> "Rage";

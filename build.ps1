@@ -17,6 +17,6 @@ if ($LASTEXITCODE) {throw 'Cannot compile menu renderer'}
 if ($LASTEXITCODE) {throw 'Resource pack failed'}
 & "$Jdk\bin\javac.exe" -proc:none --release 21 -encoding UTF-8 -cp ($cp -join ';') -d $out src/main/java/local/titlemenu/TitleMenu.java
 if ($LASTEXITCODE) {throw 'Compilation failed'}
-& "$Jdk\bin\jar.exe" --create --file TitleMenu-0.6.2.jar -C $out local/titlemenu -C src/main/resources plugin.yml -C build FG.zip
+& "$Jdk\bin\jar.exe" --create --file TitleMenu-0.6.3.jar -C $out local/titlemenu -C src/main/resources plugin.yml -C build FG.zip
 if ($LASTEXITCODE) {throw 'Packaging failed'}
-& "$Jdk\bin\jar.exe" tf TitleMenu-0.6.2.jar
+& "$Jdk\bin\jar.exe" tf TitleMenu-0.6.3.jar
