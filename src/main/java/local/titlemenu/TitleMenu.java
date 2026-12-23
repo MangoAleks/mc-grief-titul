@@ -327,6 +327,42 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         ready.remove(id);requested.remove(id);waiting.remove(id);chatTitles.remove(id);
     }
 
+    private static final int MINE=22, PREV=38, NEXT=42, PAGE_SIZE=21;
+    private static final String COLLECTION="Мои титулы";
+
+    private List<Choice> purchased(Player player){
+        return CATEGORIES.stream().flatMap(section->section.choices().stream())
+            .filter(choice->owns(player,choice.name())).toList();
+    }
+
+    private static List<Choice> collectionPage(List<Choice> all,int page){
+        List<Choice> displayed=new ArrayList<>();
+        int first=page*PAGE_SIZE;
+        for(int i=0;i<PAGE_SIZE && first+i<all.size();i++){
+            Choice c=all.get(first+i);
+            int slot=10+(i/7)*9+i%7;
+            displayed.add(new Choice(slot,c.material(),c.name(),c.color()));
+        }
+        return List.copyOf(displayed);
+    }
+
+    private void openCollection(Player p,Menu source,int page){
+        Bukkit.getScheduler().runTask(this,()->{
+            if(!p.isOnline() || p.getOpenInventory().getTopInventory().getHolder()!=source)return;
+            List<Choice> all=purchased(p);
+            int pages=Math.max(1,(all.size()+PAGE_SIZE-1)/PAGE_SIZE);
+            if(page<0 || page>=pages)return;
+            Category collection=new Category(MINE,Material.ENDER_CHEST,COLLECTION,GOLD,collectionPage(all,page));
+            Menu next=new Menu(p,source.styled,collection);
+            next.page=page;
+            String counter="Страница "+(page+1)+" / "+pages;
+            if(page>0)next.inv.setItem(PREV,item(Material.ARROW,"Предыдущая страница",YELLOW,counter,false));
+            if(page+1<pages)next.inv.setItem(NEXT,item(Material.ARROW,"Следующая страница",YELLOW,counter,false));
+            if(all.isEmpty())next.inv.setItem(MINE,item(Material.PAPER,"Пока нет титулов",GRAY,"Купи титул в любом разделе",false));
+            p.openInventory(next.inv);
+        });
+    }
+
     @EventHandler public void click(InventoryClickEvent e){
         Inventory top=e.getView().getTopInventory();
         if(!(top.getHolder() instanceof Menu menu))return;
@@ -337,6 +373,24 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             if((slot==YES || slot==NO) && e.getClick()==org.bukkit.event.inventory.ClickType.LEFT)
                 confirm(p,menu,slot==YES);
             return;
+        }
+        if(menu.category==null && slot==MINE){
+            openCollection(p,menu,0);
+            return;
+        }
+        if(menu.category!=null && menu.category.slot()==MINE){
+            if(slot==PREV || slot==NEXT){
+                openCollection(p,menu,menu.page+(slot==NEXT?1:-1));
+                return;
+            }
+            if(slot!=BACK && slot!=RESET && slot!=HELP){
+                for(Choice choice:menu.choices())if(choice.slot()==slot){
+                    equip(p,choice);
+                    menu.paint(p);
+                    break;
+                }
+                return;
+            }
         }
         Category target=menu.category==null?
             CATEGORIES.stream().filter(c->c.slot()==slot).findFirst().orElse(null):null;
@@ -430,6 +484,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         private final Inventory inv;
         private final boolean styled;
         private final Category category;
+        private int page;
         private final Choice offer;
         private final Purchase purchase;
         List<Choice> choices(){return category==null?List.of():category.choices();}
@@ -470,6 +525,8 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             if(category!=null)inv.setItem(BACK,item(Material.ARROW,"Назад",GOLD,"К списку титулов",false));
             else for(Category section:CATEGORIES)
                 inv.setItem(section.slot(),item(section.icon(),section.name(),section.color(),"Нажми, чтобы открыть",false));
+            if(category==null)inv.setItem(MINE,item(Material.ENDER_CHEST,COLLECTION,GOLD,
+                "Куплено: "+purchased(player).size()+" / "+ownership.size(),false));
             ItemStack reset=new ItemStack(Material.BARRIER);
             reset.editMeta(meta->{
                 meta.displayName(text("Снять титул",RED));

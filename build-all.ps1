@@ -11,6 +11,13 @@ $work=Join-Path $root ('build/variants/'+[guid]::NewGuid().ToString('N'))
 $release=Join-Path $root 'build/releases'
 New-Item -ItemType Directory -Force -Path $release | Out-Null
 $translations=[ordered]@{
+    'Мои титулы'='My Titles'
+    'Страница '='Page '
+    'Предыдущая страница'='Previous page'
+    'Следующая страница'='Next page'
+    'Пока нет титулов'='No titles yet'
+    'Купи титул в любом разделе'='Buy a title in any category'
+    'Куплено: '='Owned: '
     '/titul или /tituls'='/titul or /tituls'
     'Титул стоит 500 риликов. Купленные титулы можно менять бесплатно.'='Each title costs 500 points. Switch between owned titles for free.'
     'Оформление FG доступно только вручную'='Manual FG resource pack installation required'
@@ -58,7 +65,7 @@ function Convert-TitleText([string]$text,[Collections.IDictionary]$dictionary){
 }
 foreach($brand in 'FG','RW'){
     foreach($lang in 'RU','EN'){
-        $name="TitleMenu-0.7.1-$brand-$lang"
+        $name="TitleMenu-0.7.2-$brand-$lang"
         $dir=Join-Path $work $name
         New-Item -ItemType Directory -Path "$dir/tools" -Force | Out-Null
         Copy-Item -LiteralPath "$root/src" -Destination $dir -Recurse
@@ -78,6 +85,7 @@ foreach($brand in 'FG','RW'){
                 'Доступ к меню титулов'='Access the title menu'
             })
             $art=Convert-TitleText $art ([ordered]@{
+                'МОИ ТИТУЛЫ'='MY TITLES'
                 'МЕМЫ'='MEMES'
                 'ВИЗУАЛЫ'='VISUALS'
                 'СТИХИИ'='ELEMENTS'
@@ -111,7 +119,7 @@ foreach($brand in 'FG','RW'){
         try{
             & ./build.ps1 -Libraries $Libraries -Jdk $Jdk
             if($LASTEXITCODE){throw "Build failed: $name"}
-            Copy-Item 'TitleMenu-0.7.1.jar' "$release/$name.jar"
+            Copy-Item 'TitleMenu-0.7.2.jar' "$release/$name.jar"
             Copy-Item "build/$brand.zip" "$release/$name-pack.zip"
             Copy-Item "build/$brand.png" "$release/$name.png"
             Copy-Item "build/page_255.png" "$release/$name-confirm.png"

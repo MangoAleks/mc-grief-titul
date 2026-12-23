@@ -1,6 +1,6 @@
-# TitleMenu 0.7.1
+# TitleMenu 0.7.2
 
-A Minecraft Java 1.21.11 server plugin with 56 titles in eight categories. Players can preview a title, confirm a one-time purchase for 500 PlayerPoints, switch between owned titles and clear the active title.
+A Minecraft Java 1.21.11 server plugin with 56 titles in eight categories. The central Ender Chest opens My Titles, a personal collection with 21 titles per page. Players can preview a title, confirm a one-time purchase for 500 PlayerPoints, switch between owned titles and clear the active title.
 
 | Edition | Emblem | Interface | Manual pack command |
 | --- | --- | --- | --- |
@@ -36,4 +36,4 @@ The script generates each edition in an isolated folder, compiles the plugin, ru
 
 ## Установка
 
-Выберите один JAR. Для работы нужны PlaceholderAPI и PlayerPoints. Основные команды — `/titul` и `/tituls`. В формате чата добавьте `%fgtitle_chat%` сразу после ника. Для игры через интернет можно включить подходящий архив `*-pack.zip` в настройках ресурспаков Minecraft и воспользоваться командой из таблицы. Без ресурспака доступно обычное меню. При смене версии сохраняйте данные игроков и ставьте только один вариант плагина.
+Выберите один JAR. Для работы нужны PlaceholderAPI и PlayerPoints. Эндер-сундук в центре открывает «Мои титулы» со всеми покупками игрока. Основные команды — `/titul` и `/tituls`. В формате чата добавьте `%fgtitle_chat%` сразу после ника. Для игры через интернет можно включить подходящий архив `*-pack.zip` в настройках ресурспаков Minecraft и воспользоваться командой из таблицы. Без ресурспака доступно обычное меню. При смене версии сохраняйте данные игроков и ставьте только один вариант плагина.
