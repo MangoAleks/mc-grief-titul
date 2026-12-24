@@ -1,45 +1,119 @@
-# TitleMenu 0.7.7
+[![English below](https://img.shields.io/badge/English_below-%E2%86%93-2563eb?style=for-the-badge)](#english)
 
-A Minecraft Java 1.21.11 server plugin with 56 titles in eight categories. The central Ender Chest opens My Titles, a personal collection with one page per nonempty category by default. Left-click the hopper to cycle through categories, catalog order, alphabetical order and shuffle. Right-click to cycle backwards. Preferences are saved per player. Click the spyglass to search all purchases by name. Use the milk bucket to clear the filter. Players can preview a title, confirm a one-time purchase for 500 PlayerPoints, switch between owned titles and clear the active title.
+# TitleMenu
 
-| Edition | Emblem | Interface | Manual pack command |
-| --- | --- | --- | --- |
-| FG-RU | FG | Русский | `/titul fg` |
-| FG-EN | FG | English | `/titul fg` |
-| RW-RU | RW | Русский | `/titul rw` |
-| RW-EN | RW | English | `/titul rw` |
+Серверный плагин для Minecraft Java 1.21.11. Игрок выбирает один из **56 титулов в 8 разделах**, покупает его за 500 риликов через PlayerPoints или получает в награду. Титул можно показать справа от ника в чате и над головой. Клиентские моды не нужны.
 
-## Installation
+## Как пользоваться
 
-1. Stop the server and back up player data. The build targets Leaf 1.21.11. The original installation uses Java 25, PlaceholderAPI and PlayerPoints 3.3.5.
-2. Install PlaceholderAPI and PlayerPoints. Place **one** TitleMenu JAR in the server's `plugins` directory. Remove any older TitleMenu JAR before switching editions.
-3. Start the server and open `/titul` or `/tituls`. The permission `titlemenu.open` defaults to everyone. If a command allowlist is installed, add both commands.
-4. To show titles after player names, insert `%fgtitle_chat%` immediately after the player name or suffix in a PlaceholderAPI-compatible chat formatter. For example, `%player_name%%fgtitle_chat% &8» &f%message%` works with DreamChat. Adjust message syntax for other formatters. The title includes its own leading space.
+Откройте меню командой `/titul` или `/tituls`. Выберите раздел и титул. Перед первой покупкой появится окно подтверждения. Смена и снятие купленных титулов бесплатны.
 
-All editions use the same persistent player keys and title names. Ownership is stored in player data. A purchased title can be equipped again at no cost. English and Russian editions share the same PlayerPoints economy.
+| Кнопка | Действие |
+| --- | --- |
+| Эндер-сундук | Открыть «Мои титулы». По умолчанию каждый непустой раздел занимает одну страницу. |
+| Воронка | ЛКМ переключает режим вперёд, ПКМ — назад. Доступны разделы, общий список, алфавит и случайный порядок. |
+| Подзорная труба | Найти титул по названию или его части среди всех покупок. |
+| Ведро молока | Сбросить поиск. |
+| Барьер | Снять активный титул и сохранить его в коллекции. |
+| Знак «!» | Посмотреть баланс и активный титул. |
 
-## Resource packs
+## Сборка и установка
 
-Each JAR includes its own menu pack. Local players connecting from 127.0.0.1 can accept the optional pack from the built-in loopback HTTP server on port 28463. Remote players see the standard inventory interface by default. To use the decorative frame remotely, install the matching `*-pack.zip` in the client's resource packs, enable it and run the manual command in the table. Use only one menu pack at a time.
+В репозитории хранятся исходники. Для сборки нужны PowerShell 7, JDK 25 и каталог уже запускавшегося сервера Leaf 1.21.11. Рядом с папкой `libraries` должны находиться `plugins/PlaceholderAPI.jar` и `plugins/PlayerPoints.jar`. Плагин проверялся с PlayerPoints 3.3.5.
 
-The menu pack covers the frame, headings and help icon. The small currency glyph U+A403 in the balance tooltip comes from the original server's separate resource pack. On other servers it may appear as a missing character. The numeric balance still works.
-
-## Build all editions
-
-Use PowerShell 7 and JDK 25. Supply a Leaf 1.21.11 server directory with downloaded libraries and adjacent `plugins/PlaceholderAPI.jar` and `plugins/PlayerPoints.jar`. Dependencies are not bundled.
+Из корня проекта выполните команду, подставив свои пути.
 
 ```powershell
 ./build-all.ps1 -Libraries 'C:\Minecraft\libraries' -Jdk 'C:\Program Files\Java\jdk-25.0.2'
 ```
 
-The script generates each edition in an isolated folder, compiles the plugin, runs purchase tests, and writes JARs, standalone packs and background previews to `build/releases`. The base source is FG-RU. Translation and emblem changes are applied to temporary build copies. The internal font namespace and chat placeholder stay the same for compatibility.
+Скрипт запускает тесты покупок и создаёт четыре варианта в `build/releases/`.
 
-## Установка
+| Эмблема | Русский | Английский | Команда с установленным ресурспаком |
+| --- | --- | --- | --- |
+| FG | FG-RU | FG-EN | `/titul fg` |
+| RW | RW-RU | RW-EN | `/titul rw` |
 
-Выберите один JAR. Для работы нужны PlaceholderAPI и PlayerPoints. Эндер-сундук в центре открывает «Мои титулы» со всеми покупками игрока. По умолчанию на каждой странице один раздел. ЛКМ по воронке переключает порядок показа покупок по разделам, подряд, по алфавиту или вразброс. ПКМ переключает режимы в обратном порядке. Выбор сохраняется для каждого игрока. Подзорная труба открывает поиск по названию, ведро молока сбрасывает фильтр. Основные команды — `/titul` и `/tituls`. В формате чата добавьте `%fgtitle_chat%` сразу после ника. Для игры через интернет можно включить подходящий архив `*-pack.zip` в настройках ресурспаков Minecraft и воспользоваться командой из таблицы. Без ресурспака доступно обычное меню. При смене версии сохраняйте данные игроков и ставьте только один вариант плагина.
+1. Остановите сервер и сохраните резервную копию данных игроков.
+2. Установите PlaceholderAPI и PlayerPoints. Скопируйте **один** JAR TitleMenu в `plugins/`. При обновлении уберите старый JAR.
+3. Запустите сервер. Право `titlemenu.open` по умолчанию есть у всех. Если сервер ограничивает команды, разрешите `/titul` и `/tituls`.
 
-For TAB nametags, insert `%fgtitle_chat%` at the start of `tagsuffix` in `plugins/TAB/groups.yml`.
-Чтобы показать титул справа от ника над головой, добавьте `%fgtitle_chat%` в начало `tagsuffix` в `plugins/TAB/groups.yml`.
+Все варианты используют одни и те же данные игроков. При смене языка или эмблемы купленные титулы и выбранный режим сортировки сохраняются.
 
-DreamCases может выдать титул онлайн-игроку через консоль командой `titlemenu:titul grant %player% God Mode`. Используйте точное название. Повтор не меняет коллекцию или баланс.
-Use `titlemenu:titul grant %player% God Mode` from the server console for an online player. Use the exact title name. A duplicate leaves ownership and balance unchanged.
+## Оформление меню
+
+Обычное меню работает без ресурспака. При прямом локальном подключении через `127.0.0.1` плагин предлагает встроенный ресурспак через порт `28463`. Для игры через интернет включите соответствующий файл `*-pack.zip` на клиенте и используйте команду из таблицы. Включайте только один вариант одновременно.
+
+Значок валюты U+A403 требует отдельного серверного шрифта. Без него вместо значка может появиться квадрат. Числовой баланс остаётся видимым.
+
+## Чат, TAB и кейсы
+
+- **Чат.** В формате чата с поддержкой PlaceholderAPI поставьте `%fgtitle_chat%` сразу после ника, например `%player_name%%fgtitle_chat% &8» &f%message%`. Пробел перед титулом уже включён. Синтаксис сообщения зависит от плагина чата.
+- **TAB.** Для титула над головой добавьте `%fgtitle_chat%` в начало `tagsuffix` в `plugins/TAB/groups.yml`. Плейсхолдер одинаковый для FG и RW.
+- **Кейсы.** DreamCases или другой плагин наград может выполнить команду от консоли для игрока в сети. Замените `%player%` на переменную ника вашего плагина и укажите точное название титула.
+
+```text
+titlemenu:titul grant %player% God Mode
+```
+
+Команда добавляет титул в коллекцию без списания очков. Повторный выигрыш не меняет баланс и не создаёт вторую копию.
+
+---
+
+## English
+
+TitleMenu is a server-side plugin for Minecraft Java 1.21.11. Players can choose from **56 titles in 8 categories**, buy a title for 500 PlayerPoints or win it as a reward. Titles can appear after the player’s name in chat and above their head. No client mods are required.
+
+### Using the menu
+
+Run `/titul` or `/tituls`. Pick a category and a title. The first purchase requires confirmation. Equipping and removing owned titles is free.
+
+| Control | Action |
+| --- | --- |
+| Ender Chest | Open My Titles. Each nonempty category gets a separate page by default. |
+| Hopper | Left-click to cycle forward and right-click to go back. Choose categories, catalog order, alphabetical order or shuffle. |
+| Spyglass | Search all owned titles by full or partial name. |
+| Milk bucket | Clear the search. |
+| Barrier | Unequip the active title and keep it in your collection. |
+| Exclamation mark | Check your balance and active title. |
+
+### Build and installation
+
+This repository contains source code. You need PowerShell 7, JDK 25 and a Leaf 1.21.11 server that has already downloaded its libraries. The directory containing `libraries` must also contain `plugins/PlaceholderAPI.jar` and `plugins/PlayerPoints.jar`. The plugin was tested with PlayerPoints 3.3.5.
+
+Run the following command from the project root using your local paths.
+
+```powershell
+./build-all.ps1 -Libraries 'C:\Minecraft\libraries' -Jdk 'C:\Program Files\Java\jdk-25.0.2'
+```
+
+The script runs the purchase tests and builds four editions in `build/releases/`.
+
+| Emblem | Russian | English | Command with the pack installed |
+| --- | --- | --- | --- |
+| FG | FG-RU | FG-EN | `/titul fg` |
+| RW | RW-RU | RW-EN | `/titul rw` |
+
+1. Stop the server and back up player data.
+2. Install PlaceholderAPI and PlayerPoints. Copy **one** TitleMenu JAR into `plugins/`. Remove the old JAR when upgrading.
+3. Start the server. Everyone has `titlemenu.open` by default. If you use a command allowlist, allow both `/titul` and `/tituls`.
+
+All editions share player data. Switching language or emblem preserves owned titles and sort preferences.
+
+### Menu appearance
+
+The standard menu works without a resource pack. For direct local connections through `127.0.0.1`, the plugin offers its embedded pack on port `28463`. For remote play, enable the matching `*-pack.zip` on the client and use the command in the table. Enable only one edition at a time.
+
+The currency symbol U+A403 requires a separate server font. Without it, a square may appear instead of the icon. The numeric balance remains visible.
+
+### Chat, TAB and crates
+
+- **Chat.** In a PlaceholderAPI-compatible chat format, place `%fgtitle_chat%` immediately after the player name, for example `%player_name%%fgtitle_chat% &8» &f%message%`. The title includes its leading space. Message syntax depends on the chat plugin.
+- **TAB.** For overhead titles, add `%fgtitle_chat%` at the start of `tagsuffix` in `plugins/TAB/groups.yml`. FG and RW use the same placeholder.
+- **Crates.** DreamCases or another rewards plugin can run the following command from the console for an online player. Use your plugin’s player name variable in place of `%player%` and specify the exact title name.
+
+```text
+titlemenu:titul grant %player% God Mode
+```
+
+The command adds the title to the collection without charging points. A duplicate leaves the balance unchanged and does not create another copy.

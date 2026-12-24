@@ -1,3 +1,15 @@
-/build/
-/TitleMenu-*.jar
-*.class
+# Only publish source code, build scripts and documentation.
+*
+!/.gitignore
+!/README.md
+!/build.ps1
+!/build-all.ps1
+!/src/
+!/src/main/
+!/src/main/java/
+!/src/main/java/**/
+!/src/main/java/**/*.java
+!/src/main/resources/
+!/src/main/resources/plugin.yml
+!/tools/
+!/tools/*.java
