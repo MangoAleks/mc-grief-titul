@@ -1,6 +1,6 @@
-# TitleMenu 0.7.3
+# TitleMenu 0.7.4
 
-A Minecraft Java 1.21.11 server plugin with 56 titles in eight categories. The central Ender Chest opens My Titles, a personal collection with one page per nonempty category. Click the spyglass to search all purchases by name. Use the milk bucket to clear the filter. Players can preview a title, confirm a one-time purchase for 500 PlayerPoints, switch between owned titles and clear the active title.
+A Minecraft Java 1.21.11 server plugin with 56 titles in eight categories. The central Ender Chest opens My Titles, a personal collection with one page per nonempty category by default. Left-click the hopper to cycle through categories, catalog order, alphabetical order and shuffle. Right-click to restore categories. Preferences are saved per player. Click the spyglass to search all purchases by name. Use the milk bucket to clear the filter. Players can preview a title, confirm a one-time purchase for 500 PlayerPoints, switch between owned titles and clear the active title.
 
 | Edition | Emblem | Interface | Manual pack command |
 | --- | --- | --- | --- |
@@ -36,4 +36,4 @@ The script generates each edition in an isolated folder, compiles the plugin, ru
 
 ## Установка
 
-Выберите один JAR. Для работы нужны PlaceholderAPI и PlayerPoints. Эндер-сундук в центре открывает «Мои титулы» со всеми покупками игрока. На каждой странице один раздел. Подзорная труба открывает поиск по названию, ведро молока сбрасывает фильтр. Основные команды — `/titul` и `/tituls`. В формате чата добавьте `%fgtitle_chat%` сразу после ника. Для игры через интернет можно включить подходящий архив `*-pack.zip` в настройках ресурспаков Minecraft и воспользоваться командой из таблицы. Без ресурспака доступно обычное меню. При смене версии сохраняйте данные игроков и ставьте только один вариант плагина.
+Выберите один JAR. Для работы нужны PlaceholderAPI и PlayerPoints. Эндер-сундук в центре открывает «Мои титулы» со всеми покупками игрока. По умолчанию на каждой странице один раздел. ЛКМ по воронке переключает порядок показа покупок по разделам, подряд, по алфавиту или вразброс. ПКМ возвращает разделы. Выбор сохраняется для каждого игрока. Подзорная труба открывает поиск по названию, ведро молока сбрасывает фильтр. Основные команды — `/titul` и `/tituls`. В формате чата добавьте `%fgtitle_chat%` сразу после ника. Для игры через интернет можно включить подходящий архив `*-pack.zip` в настройках ресурспаков Minecraft и воспользоваться командой из таблицы. Без ресурспака доступно обычное меню. При смене версии сохраняйте данные игроков и ставьте только один вариант плагина.

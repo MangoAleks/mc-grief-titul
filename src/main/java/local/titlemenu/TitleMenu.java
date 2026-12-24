@@ -41,7 +41,8 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     private final Set<UUID> ready=new HashSet<>(), requested=new HashSet<>(), waiting=new HashSet<>();
     private static final int YES=20, PREVIEW=22, NO=24;
     private static final String COST=Purchase.PRICE+" риликов";
-    private NamespacedKey selected;
+    private NamespacedKey selected,sortKey;
+    private final Map<UUID,Long> shuffleSeeds=new HashMap<>();
     private final Map<String,NamespacedKey> ownership=new HashMap<>();
 
     private boolean owns(Player p,String name){
@@ -256,6 +257,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
 
     @Override public void onEnable(){
         selected=new NamespacedKey(this,"title");
+        sortKey=new NamespacedKey(this,"collection_order");
         for(Category section:CATEGORIES)for(Choice c:section.choices()){
             if(ownership.put(c.name(),purchaseKey(c.name()))!=null)
                 throw new IllegalStateException("Duplicate title "+c.name());
@@ -332,9 +334,10 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     @EventHandler public void quit(PlayerQuitEvent e){
         UUID id=e.getPlayer().getUniqueId();
         ready.remove(id);requested.remove(id);waiting.remove(id);chatTitles.remove(id);
+        shuffleSeeds.remove(id);
     }
 
-    private static final int MINE=22, PREV=38, NEXT=42, SEARCH=22, CLEAR=43;
+    private static final int MINE=22, SORT=37, PREV=38, NEXT=42, SEARCH=22, CLEAR=43;
     private static final String COLLECTION="Мои титулы";
 
     private List<Choice> purchased(Player player){
@@ -342,10 +345,51 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             .filter(choice->owns(player,choice.name())).toList();
     }
 
+    private enum Order {
+        SECTIONS("По разделам"), LIST("Подряд"), ABC("По алфавиту"), RANDOM("Вразброс");
+        final String label;
+        Order(String label){this.label=label;}
+    }
+    private static final int[] GRID={10,11,12,13,14,15,16,28,29,30,31,32,33,34};
+
+    private Order order(Player p){
+        String saved=p.getPersistentDataContainer().get(sortKey,PersistentDataType.STRING);
+        for(Order mode:Order.values())if(mode.name().equals(saved))return mode;
+        return Order.SECTIONS;
+    }
+
+    private ItemStack sorter(Order mode){
+        ItemStack button=item(Material.HOPPER,"Сортировка",GOLD,mode.label,false);
+        List<Component> lines=new ArrayList<>();
+        for(Order option:Order.values())
+            lines.add(text((option==mode?"➤ ":"  ")+option.label,option==mode?GREEN:GRAY));
+        lines.add(text("ЛКМ • Следующий режим",YELLOW));
+        lines.add(text("ПКМ • Вернуть по разделам",YELLOW));
+        button.editMeta(meta->meta.lore(lines));
+        return button;
+    }
+
     private static List<Category> collectionPages(List<Category> categories,
-            java.util.function.Predicate<Choice> owned,String query){
+            java.util.function.Predicate<Choice> owned,String query,Order mode,long seed){
         String key=query.strip().toLowerCase(Locale.ROOT);
         List<Category> pages=new ArrayList<>();
+        if(mode!=Order.SECTIONS){
+            List<Choice> all=new ArrayList<>();
+            for(Category section:categories)
+                for(Choice c:section.choices())if(owned.test(c))all.add(c);
+            if(mode==Order.ABC)all.sort(Comparator.comparing(Choice::name,String.CASE_INSENSITIVE_ORDER));
+            if(mode==Order.RANDOM)Collections.shuffle(all,new Random(seed));
+            all.removeIf(c->!c.name().toLowerCase(Locale.ROOT).contains(key));
+            for(int start=0;start<all.size();start+=GRID.length){
+                List<Choice> row=new ArrayList<>();
+                for(int i=0;i<GRID.length && start+i<all.size();i++){
+                    Choice c=all.get(start+i);
+                    row.add(new Choice(GRID[i],c.material(),c.name(),c.color()));
+                }
+                pages.add(new Category(MINE,Material.ENDER_CHEST,COLLECTION,GOLD,row));
+            }
+            return pages;
+        }
         for(Category section:categories){
             List<Choice> matches=section.choices().stream().filter(owned)
                 .filter(c->c.name().toLowerCase(Locale.ROOT).contains(key)).toList();
@@ -363,19 +407,23 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     }
 
     private void showCollection(Player p,boolean styled,int page,String query){
-        List<Category> pages=collectionPages(CATEGORIES,c->owns(p,c.name()),query);
+        Order mode=order(p);
+        long seed=mode==Order.RANDOM?shuffleSeeds.computeIfAbsent(p.getUniqueId(),
+            id->java.util.concurrent.ThreadLocalRandom.current().nextLong()):0;
+        List<Category> pages=collectionPages(CATEGORIES,c->owns(p,c.name()),query,mode,seed);
         int count=Math.max(1,pages.size());
         if(page<0 || page>=count)return;
         Category section=pages.isEmpty()?new Category(MINE,Material.ENDER_CHEST,COLLECTION,GOLD,List.of()):pages.get(page);
         Menu next=new Menu(p,styled,section);
         next.page=page;
         next.query=query;
+        next.inv.setItem(SORT,sorter(mode));
         String counter="Страница "+(page+1)+" / "+count;
-        if(page>0)next.inv.setItem(PREV,item(Material.ARROW,"Предыдущая страница",YELLOW,pages.get(page-1).name(),false));
-        if(page+1<count)next.inv.setItem(NEXT,item(Material.ARROW,"Следующая страница",YELLOW,pages.get(page+1).name(),false));
+        if(page>0)next.inv.setItem(PREV,item(Material.ARROW,"Предыдущая страница",YELLOW,mode==Order.SECTIONS?pages.get(page-1).name():page+" / "+count,false));
+        if(page+1<count)next.inv.setItem(NEXT,item(Material.ARROW,"Следующая страница",YELLOW,mode==Order.SECTIONS?pages.get(page+1).name():(page+2)+" / "+count,false));
         ItemStack search=item(Material.SPYGLASS,"Поиск",AQUA,counter,false);
         search.editMeta(meta->meta.lore(List.of(
-            text(COLLECTION+" • "+section.name(),GOLD),text(counter,WHITE),
+            text(COLLECTION+" • "+(mode==Order.SECTIONS && !pages.isEmpty()?section.name():mode.label),GOLD),text(counter,WHITE),
             text(query.isEmpty()?"Поиск по всем покупкам":"Запрос: "+query,GRAY))));
         next.inv.setItem(SEARCH,search);
         if(!query.isEmpty())next.inv.setItem(CLEAR,item(Material.MILK_BUCKET,"Сбросить поиск",YELLOW,"Все покупки",false));
@@ -434,6 +482,15 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             return;
         }
         if(menu.page>=0){
+            if(slot==SORT){
+                if(!e.isLeftClick() && !e.isRightClick())return;
+                Order[] modes=Order.values();
+                Order next=e.isRightClick()?Order.SECTIONS:modes[(order(p).ordinal()+1)%modes.length];
+                p.getPersistentDataContainer().set(sortKey,PersistentDataType.STRING,next.name());
+                shuffleSeeds.remove(p.getUniqueId());
+                openCollection(p,menu,0,menu.query);
+                return;
+            }
             if(slot==SEARCH){searchDialog(p,menu);return;}
             if(slot==CLEAR && !menu.query.isEmpty()){openCollection(p,menu,0,"");return;}
             if(slot==PREV || slot==NEXT){

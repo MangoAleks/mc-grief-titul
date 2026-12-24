@@ -11,6 +11,13 @@ $work=Join-Path $root ('build/variants/'+[guid]::NewGuid().ToString('N'))
 $release=Join-Path $root 'build/releases'
 New-Item -ItemType Directory -Force -Path $release | Out-Null
 $translations=[ordered]@{
+    'ЛКМ • Следующий режим'='Left click • Next mode'
+    'ПКМ • Вернуть по разделам'='Right click • Reset to categories'
+    'Сортировка'='Sort order'
+    'По разделам'='By category'
+    'Подряд'='Catalog order'
+    'По алфавиту'='Alphabetical'
+    'Вразброс'='Shuffle'
     'Поиск по титулам'='Title search'
     'Поиск по всем покупкам'='Search all purchased titles'
     'Сбросить поиск'='Clear search'
@@ -76,7 +83,7 @@ function Convert-TitleText([string]$text,[Collections.IDictionary]$dictionary){
 }
 foreach($brand in 'FG','RW'){
     foreach($lang in 'RU','EN'){
-        $name="TitleMenu-0.7.3-$brand-$lang"
+        $name="TitleMenu-0.7.4-$brand-$lang"
         $dir=Join-Path $work $name
         New-Item -ItemType Directory -Path "$dir/tools" -Force | Out-Null
         Copy-Item -LiteralPath "$root/src" -Destination $dir -Recurse
@@ -130,7 +137,7 @@ foreach($brand in 'FG','RW'){
         try{
             & ./build.ps1 -Libraries $Libraries -Jdk $Jdk
             if($LASTEXITCODE){throw "Build failed: $name"}
-            Copy-Item 'TitleMenu-0.7.3.jar' "$release/$name.jar"
+            Copy-Item 'TitleMenu-0.7.4.jar' "$release/$name.jar"
             Copy-Item "build/$brand.zip" "$release/$name-pack.zip"
             Copy-Item "build/$brand.png" "$release/$name.png"
             Copy-Item "build/page_255.png" "$release/$name-confirm.png"

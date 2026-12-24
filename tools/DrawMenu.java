@@ -123,7 +123,7 @@ public class DrawMenu {
         for(int i=0;i<letters.length;i++) glyph(letters[i],88-letters.length*3+i*6,5,0x221c27,1);
         for(int x:new int[]{34,142}) frame(x,6,5,5,2,0xa98353);
         int[] cells="МОИ ТИТУЛЫ".equals(heading)?
-            new int[]{13,22}:
+            new int[]{10,11,12,13,14,15,16,22,28,29,30,31,32,33,34}:
             "КУПИТЬ ЗА 500?".equals(heading)?new int[]{20,22,24}:submenu?new int[]{10,12,14,16,29,31,33}:new int[]{10,12,14,16,22,28,30,32,34};
         for(int slot:cells){
             int x=8+18*(slot%9), y=18+18*(slot/9);
