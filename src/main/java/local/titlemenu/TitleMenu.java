@@ -294,6 +294,20 @@ public final class TitleMenu extends JavaPlugin implements Listener {
     }
 
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
+        if(args.length>0 && args[0].equalsIgnoreCase("grant")){
+            if(sender!=Bukkit.getConsoleSender())return true;
+            if(args.length<3){sender.sendMessage("Usage: titul grant <player> <title>");return true;}
+            String name=String.join(" ",Arrays.copyOfRange(args,2,args.length));
+            NamespacedKey key=ownership.get(name);
+            if(key==null){sender.sendMessage("Unknown title: "+name);return true;}
+            Player winner=Bukkit.getPlayerExact(args[1]);
+            if(winner==null){getLogger().warning("Offline title recipient: "+args[1]+" / "+name);return true;}
+            boolean repeat=owns(winner,name);
+            if(!repeat)winner.getPersistentDataContainer().set(key,PersistentDataType.BYTE,(byte)1);
+            winner.sendMessage(text(repeat?"Уже есть в коллекции • ":"Выигран титул • ",repeat?YELLOW:GREEN)
+                .append(titleOf(name)));
+            return true;
+        }
         if(!(sender instanceof Player p)){
             sender.sendMessage("Открыть меню можно только в игре.");return true;
         }

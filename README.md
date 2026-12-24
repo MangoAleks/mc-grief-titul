@@ -1,4 +1,4 @@
-# TitleMenu 0.7.6
+# TitleMenu 0.7.7
 
 A Minecraft Java 1.21.11 server plugin with 56 titles in eight categories. The central Ender Chest opens My Titles, a personal collection with one page per nonempty category by default. Left-click the hopper to cycle through categories, catalog order, alphabetical order and shuffle. Right-click to cycle backwards. Preferences are saved per player. Click the spyglass to search all purchases by name. Use the milk bucket to clear the filter. Players can preview a title, confirm a one-time purchase for 500 PlayerPoints, switch between owned titles and clear the active title.
 
@@ -40,3 +40,6 @@ The script generates each edition in an isolated folder, compiles the plugin, ru
 
 For TAB nametags, insert `%fgtitle_chat%` at the start of `tagsuffix` in `plugins/TAB/groups.yml`.
 Чтобы показать титул справа от ника над головой, добавьте `%fgtitle_chat%` в начало `tagsuffix` в `plugins/TAB/groups.yml`.
+
+DreamCases может выдать титул онлайн-игроку через консоль командой `titlemenu:titul grant %player% God Mode`. Используйте точное название. Повтор не меняет коллекцию или баланс.
+Use `titlemenu:titul grant %player% God Mode` from the server console for an online player. Use the exact title name. A duplicate leaves ownership and balance unchanged.
