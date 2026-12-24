@@ -83,7 +83,7 @@ function Convert-TitleText([string]$text,[Collections.IDictionary]$dictionary){
 }
 foreach($brand in 'FG','RW'){
     foreach($lang in 'RU','EN'){
-        $name="TitleMenu-0.7.4-$brand-$lang"
+        $name="TitleMenu-0.7.5-$brand-$lang"
         $dir=Join-Path $work $name
         New-Item -ItemType Directory -Path "$dir/tools" -Force | Out-Null
         Copy-Item -LiteralPath "$root/src" -Destination $dir -Recurse
@@ -137,7 +137,7 @@ foreach($brand in 'FG','RW'){
         try{
             & ./build.ps1 -Libraries $Libraries -Jdk $Jdk
             if($LASTEXITCODE){throw "Build failed: $name"}
-            Copy-Item 'TitleMenu-0.7.4.jar' "$release/$name.jar"
+            Copy-Item 'TitleMenu-0.7.5.jar' "$release/$name.jar"
             Copy-Item "build/$brand.zip" "$release/$name-pack.zip"
             Copy-Item "build/$brand.png" "$release/$name.png"
             Copy-Item "build/page_255.png" "$release/$name-confirm.png"

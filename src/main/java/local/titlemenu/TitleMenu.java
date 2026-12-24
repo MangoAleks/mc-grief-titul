@@ -337,7 +337,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         shuffleSeeds.remove(id);
     }
 
-    private static final int MINE=22, SORT=37, PREV=38, NEXT=42, SEARCH=22, CLEAR=43;
+    private static final int MINE=22, SORT=38, PREV=37, NEXT=42, SEARCH=22, CLEAR=43;
     private static final String COLLECTION="Мои титулы";
 
     private List<Choice> purchased(Player player){
