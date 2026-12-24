@@ -21,6 +21,6 @@ if ($LASTEXITCODE) {throw 'Compilation failed'}
 if ($LASTEXITCODE) {throw 'Test compilation failed'}
 & "$Jdk\bin\java.exe" -ea -cp "$out;build/tests" local.titlemenu.PurchaseTest
 if ($LASTEXITCODE) {throw 'Purchase tests failed'}
-& "$Jdk\bin\jar.exe" --create --file TitleMenu-0.7.5.jar -C $out local/titlemenu -C src/main/resources plugin.yml -C build FG.zip
+& "$Jdk\bin\jar.exe" --create --file TitleMenu-0.7.6.jar -C $out local/titlemenu -C src/main/resources plugin.yml -C build FG.zip
 if ($LASTEXITCODE) {throw 'Packaging failed'}
-& "$Jdk\bin\jar.exe" tf TitleMenu-0.7.5.jar
+& "$Jdk\bin\jar.exe" tf TitleMenu-0.7.6.jar

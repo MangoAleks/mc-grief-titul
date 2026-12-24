@@ -364,7 +364,7 @@ public final class TitleMenu extends JavaPlugin implements Listener {
         for(Order option:Order.values())
             lines.add(text((option==mode?"➤ ":"  ")+option.label,option==mode?GREEN:GRAY));
         lines.add(text("ЛКМ • Следующий режим",YELLOW));
-        lines.add(text("ПКМ • Вернуть по разделам",YELLOW));
+        lines.add(text("ПКМ • Предыдущий режим",YELLOW));
         button.editMeta(meta->meta.lore(lines));
         return button;
     }
@@ -485,7 +485,8 @@ public final class TitleMenu extends JavaPlugin implements Listener {
             if(slot==SORT){
                 if(!e.isLeftClick() && !e.isRightClick())return;
                 Order[] modes=Order.values();
-                Order next=e.isRightClick()?Order.SECTIONS:modes[(order(p).ordinal()+1)%modes.length];
+                int step=e.isRightClick()?-1:1;
+                Order next=modes[Math.floorMod(order(p).ordinal()+step,modes.length)];
                 p.getPersistentDataContainer().set(sortKey,PersistentDataType.STRING,next.name());
                 shuffleSeeds.remove(p.getUniqueId());
                 openCollection(p,menu,0,menu.query);
